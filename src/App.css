@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+
+@theme {
+  --font-Outfit: "Outfit", sans-serif;
+  --font-Montserrat: "Montserrat", sans-serif;
+  --font-PlusJakarta: "Plus Jakarta Sans", sans-serif;
+}
+

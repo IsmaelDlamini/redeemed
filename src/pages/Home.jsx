@@ -5,7 +5,7 @@ import { RiInstagramFill } from "react-icons/ri";
 import { RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook } from "react-icons/fa";
 import { CiSearch } from "react-icons/ci";
-import heroSection from "../assets/group_3.jpg";
+import heroSection from "../assets/Group_3.jpg";
 import categoryLadies from "../assets/category_ladies.jpg";
 import categoryMen from "../assets/category_men.jpg";
 import categoryCaps from "../assets/category_caps.jpg";

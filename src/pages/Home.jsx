@@ -129,7 +129,7 @@ const Home = () => {
           </div>
         </div>
 
-        <div className="mx-auto w-[1100px] flex items-center justify-between py-3 mt-4 pb-4 bg-white">
+        <div className="mx-auto w-[1100px] flex items-center justify-between py-3 mt-4 pb-6 bg-white">
           <div className="flex items-center gap-x-4">
             <p className="font-Montserrat font-bold text-2xl">REDEEMED</p>
 
@@ -138,11 +138,11 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="rounded-full bg-neutral-200 w-[300px] h-10 flex items-center px-4">
+          <div className="rounded-full w-[300px] h-10 flex items-center px-4 border-[1px] border-neutral-600">
             <input
               type="text"
-              placeholder="Search for product"
-              className="w-full h-full bg-transparent outline-none text-neutral-900 font-Outfit placeholder:font-light"
+              placeholder="Search for product..."
+              className="w-full h-full bg-transparent outline-none text-neutral-900 font-Outfit placeholder:font-Outfit placeholder:font-extralight placeholder:text-neutral-800"
             />
             <span className="text-neutral-500 text-2xl cursor-pointer">
               <CiSearch />

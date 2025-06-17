@@ -21,6 +21,12 @@ import product_trackpants from "../assets/product_trackpants.png";
 import product_ladies_shirt from "../assets/product_ladies_shirt.png";
 import product_bucket_hat_2 from "../assets/product_bucket_hat_2.png";
 import { CiHeart } from "react-icons/ci";
+import { FaRegUser } from "react-icons/fa";
+import { MdOutlineShoppingCart } from "react-icons/md";
+import { GrLocation } from "react-icons/gr";
+import site_logo from "../assets/site_logo.png";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
 
 const Home = () => {
   const products = [
@@ -50,7 +56,7 @@ const Home = () => {
     },
     {
       id: 5,
-      name: "Shirt",
+      name: "Male's Shirt",
       price: "R49.99",
       image: product_shirt,
     },
@@ -103,54 +109,11 @@ const Home = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white shadow-sm">
-        <div className="w-full py-3  bg-neutral-900 text-white ">
-          <div className="w-[1100px] mx-auto flex items-center justify-between">
-            <p className="flex items-center font-Outfit">
-              <span>
-                <IoLocationSharp />
-              </span>{" "}
-              64 Malelane, Arizona{" "}
-            </p>
-            <p className="flex items-center font-Outfit">
-              <span className="text-orange-500 ">
-                <FaFire />
-              </span>{" "}
-              Flash sale, limited time only 50% off
-            </p>
+      <Header />
 
-            <p className="flex items-center gap-2 text-xl ">
-              <RiInstagramFill />
 
-              <RiWhatsappFill />
+      <div className="bg-white">
 
-              <FaFacebook />
-            </p>
-          </div>
-        </div>
-
-        <div className="mx-auto w-[1100px] flex items-center justify-between py-3 mt-4 pb-6 bg-white">
-          <div className="flex items-center gap-x-4">
-            <p className="font-Montserrat font-bold text-2xl">REDEEMED</p>
-
-            <div className="font-Outfit flex items-center gap-4 text-base ">
-              <p>ALL PRODUCTS</p> <p>MEN</p> <p>WOMEN</p>
-            </div>
-          </div>
-
-          <div className="rounded-full w-[300px] h-10 flex items-center px-4 border-[1px] border-neutral-600">
-            <input
-              type="text"
-              placeholder="Search for product..."
-              className="w-full h-full bg-transparent outline-none text-neutral-900 font-Outfit placeholder:font-Outfit placeholder:font-extralight placeholder:text-neutral-800"
-            />
-            <span className="text-neutral-500 text-2xl cursor-pointer">
-              <CiSearch />
-            </span>{" "}
-            {/* Search icon */}
-          </div>
-        </div>
-      </header>
 
       <div className="w-full h-[400px] bg-neutral-900 relative ">
         <img
@@ -178,14 +141,14 @@ const Home = () => {
         </div>
       </div>
 
-      <div className="w-[900px] mx-auto mt-15">
-        <h2 className="text-2xl font-normal mb-12 text-center font-PlusJakarta">
-          Shop by Category
+      <div className="w-[1100px] mx-auto mt-20">
+        <h2 className="text-2xl font-normal mb-16 text-center font-Raleway">
+          SHOP BY CATEGORY
           <span className="block h-[2px] w-[10%] bg-black mt-2 mx-auto"></span>
         </h2>
 
-        <div className="w-full grid grid-cols-3 gap-4">
-          <div className="bg-neutral-200 h-96 flex items-center justify-center relative">
+        <div className="w-full grid grid-cols-3 gap-4 ">
+          <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative">
             <img
               src={categoryLadies}
               alt="Banner"
@@ -212,7 +175,7 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="bg-neutral-200 h-96 flex items-center justify-center relative">
+          <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative ">
             <img
               src={categoryMen}
               alt="Banner"
@@ -239,7 +202,7 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="bg-neutral-200 h-96 flex items-center justify-center relative">
+          <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative">
             <img
               src={categoryCaps}
               alt="Banner"
@@ -269,9 +232,9 @@ const Home = () => {
       </div>
 
       <section className="w-full py-10 mt-15">
-        <div className="w-[900px] mx-auto ">
-          <h2 className="text-2xl font-normal text-center font-PlusJakarta">
-            Featured Products
+        <div className="w-[1000px] mx-auto ">
+          <h2 className="text-2xl font-normal text-center font-Raleway">
+            FEATURED PRODUCTS
             <span className="block h-[2px] w-[10%] bg-black mt-2 mx-auto"></span>
           </h2>
 
@@ -284,7 +247,7 @@ const Home = () => {
           <div className="grid grid-cols-4 gap-4">
             {products.map((product) => (
               <div key={product.id} className="p-1 rounded relative">
-                <div className="absolute bottom-4 right-4 z-10">
+                <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
                   <CiHeart className="text-2xl" />
                 </div>
 
@@ -292,11 +255,11 @@ const Home = () => {
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-40 object-cover rounded"
+                    className="w-full h-60 object-contain rounded"
                   />
                 </div>
 
-                <h3 className="text-balance text-sm font-semibold font-PlusJakarta mb-1 text-neutral-700">
+                <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
                   {product.name}
                 </h3>
 
@@ -319,81 +282,31 @@ const Home = () => {
 
       <section>
         <div className="w-[1100px] mx-auto mt-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-10">
-      {features.map((feature, index) => (
-        <div
-          key={index}
-          className="bg-white p-6"
-        >
-          <div className="flex justify-center mb-4">
-            <img
-              src={feature.img}
-              alt={feature.title}
-              className="w-14 h-14 object-contain"
-              loading="lazy"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-10">
+            {features.map((feature, index) => (
+              <div key={index} className="bg-white p-6">
+                <div className="flex justify-center mb-4">
+                  <img
+                    src={feature.img}
+                    alt={feature.title}
+                    className="w-14 h-14 object-contain"
+                    loading="lazy"
+                  />
+                </div>
+                <h5 className="text-lg font-semibold text-center mb-2">
+                  {feature.title}
+                </h5>
+                <p className="text-sm text-gray-600 text-center">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
           </div>
-          <h5 className="text-lg font-semibold text-center mb-2">
-            {feature.title}
-          </h5>
-          <p className="text-sm text-gray-600 text-center">
-            {feature.description}
-          </p>
         </div>
-      ))}
-    </div>
-        </div>
-      
       </section>
 
-      <footer className="bg-neutral-900 text-white mt-20">
-  <div className="w-[1100px] mx-auto py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-    {/* Brand Info */}
-    <div className="">
-      <h3 className="text-2xl font-bold font-Montserrat mb-4">REDEEMED</h3>
-      <p className="text-sm font-Outfit text-gray-300">
-        Wear your confidence with REDEEMED — bringing you quality, style, and unbeatable offers all across the country.
-      </p>
-    </div>
-
-    {/* Navigation Links */}
-    <div className="">
-      <h4 className="text-lg font-semibold font-PlusJakarta mb-3">Quick Links</h4>
-      <ul className="space-y-2 text-sm font-Outfit text-gray-300">
-        <li className="hover:text-white transition cursor-pointer">All Products</li>
-        <li className="hover:text-white transition cursor-pointer">Men</li>
-        <li className="hover:text-white transition cursor-pointer">Women</li>
-      </ul>
-    </div>
-
-    {/* Contact and Socials */}
-    <div>
-      <h4 className="text-lg font-semibold font-PlusJakarta mb-3">Connect</h4>
-      <p className="flex items-center gap-2 text-sm font-Outfit text-gray-300 mb-2">
-        <IoLocationSharp className="text-lg" />
-        64 Malelane, Arizona
-      </p>
-
-
-       <p className="flex items-center gap-2 text-sm font-Outfit text-gray-300 mb-2">+27 781402245</p>
-
-      <div className="flex items-center gap-4 text-xl mt-4">
-        <RiInstagramFill className="hover:text-orange-400 transition cursor-pointer" />
-        <RiWhatsappFill className="hover:text-green-400 transition cursor-pointer" />
-        <FaFacebook className="hover:text-blue-500 transition cursor-pointer" />
+      <Footer />
       </div>
-
-      
-    </div>
-  </div>
-
-  {/* Footer Bottom */}
-  <div className="border-t border-neutral-700 mt-8 py-4 text-center text-sm text-gray-400 font-Outfit">
-    © {new Date().getFullYear()} REDEEMED. All rights reserved. - Designed and Hosted by Ismael's IT Solutions
-  </div>
-</footer>
-
-
     </>
   );
 };

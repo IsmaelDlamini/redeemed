@@ -1,0 +1,2 @@
+# Redirect all requests to index.html (useful for single-page apps like React, Vue, etc.)
+/*    /index.html   200

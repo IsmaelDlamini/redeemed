@@ -11,58 +11,10 @@ import product_trackpants from "../assets/product_trackpants.png";
 import Stars from "../components/Stars";
 import { CiHeart } from "react-icons/ci";
 import Footer from "../components/Footer";
+import products from "../data/products"; 
 
 const Products = () => {
-  const products = [
-    {
-      id: 1,
-      name: "Redeemed Cap",
-      price: "R49.99",
-      image: product_cap,
-    },
-    {
-      id: 2,
-      name: "Redeemed Hoodie",
-      price: "R49.99",
-      image: product_hoodie,
-    },
-    {
-      id: 3,
-      name: "Redeemed Bucket Hat",
-      price: "R49.99",
-      image: product_bucket_hat,
-    },
-    {
-      id: 4,
-      name: "Redeemed Striped Shirt",
-      price: "R49.99",
-      image: product_shirts,
-    },
-    {
-      id: 5,
-      name: "Male's Shirt",
-      price: "R49.99",
-      image: product_shirt,
-    },
-    {
-      id: 6,
-      name: "Warm Trackpants",
-      price: "R49.99",
-      image: product_trackpants,
-    },
-    {
-      id: 7,
-      name: "Red Bucket Hat",
-      price: "R49.99",
-      image: product_bucket_hat_2,
-    },
-    {
-      id: 8,
-      name: "Ladies Shirt",
-      price: "R49.99",
-      image: product_ladies_shirt,
-    },
-  ];
+
 
   return (
     <>
@@ -192,7 +144,7 @@ const Products = () => {
 
                   <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
                     <img
-                      src={product.image}
+                      src={product.images[0]}
                       alt={product.name}
                       className="w-full h-40 object-contain rounded-md"
                     />
@@ -207,7 +159,7 @@ const Products = () => {
                   </p>
 
                   <div className="flex items-center text-sm">
-                    <Stars />{" "}
+                 <Stars rating={product.rating.average} />
                   </div>
                 </div>
               ))}

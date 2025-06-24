@@ -10,75 +10,14 @@ import categoryLadies from "../assets/category_ladies.jpg";
 import categoryMen from "../assets/category_men.jpg";
 import categoryCaps from "../assets/category_caps.jpg";
 import { GoArrowUpRight } from "react-icons/go";
-import product_hoodie from "../assets/product_hoodie.png";
-import product_bucket_hat from "../assets/product_bucket_hat.png";
-import product_cap from "../assets/product_cap.png";
-import { CiStar } from "react-icons/ci";
 import Stars from "../components/Stars";
-import product_shirt from "../assets/product_shirt.png";
-import product_shirts from "../assets/product_shirts.png";
-import product_trackpants from "../assets/product_trackpants.png";
-import product_ladies_shirt from "../assets/product_ladies_shirt.png";
-import product_bucket_hat_2 from "../assets/product_bucket_hat_2.png";
 import { CiHeart } from "react-icons/ci";
-import { FaRegUser } from "react-icons/fa";
-import { MdOutlineShoppingCart } from "react-icons/md";
-import { GrLocation } from "react-icons/gr";
-import site_logo from "../assets/site_logo.png";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import products from "../data/products"; // Assuming you have a products data file
+import { Link } from "react-router-dom";
 
 const Home = () => {
-  const products = [
-    {
-      id: 1,
-      name: "Redeemed Cap",
-      price: "R49.99",
-      image: product_cap,
-    },
-    {
-      id: 2,
-      name: "Redeemed Hoodie",
-      price: "R49.99",
-      image: product_hoodie,
-    },
-    {
-      id: 3,
-      name: "Redeemed Bucket Hat",
-      price: "R49.99",
-      image: product_bucket_hat,
-    },
-    {
-      id: 4,
-      name: "Redeemed Striped Shirt",
-      price: "R49.99",
-      image: product_shirts,
-    },
-    {
-      id: 5,
-      name: "Male's Shirt",
-      price: "R49.99",
-      image: product_shirt,
-    },
-    {
-      id: 6,
-      name: "Warm Trackpants",
-      price: "R49.99",
-      image: product_trackpants,
-    },
-    {
-      id: 7,
-      name: "Red Bucket Hat",
-      price: "R49.99",
-      image: product_bucket_hat_2,
-    },
-    {
-      id: 8,
-      name: "Ladies Shirt",
-      price: "R49.99",
-      image: product_ladies_shirt,
-    },
-  ];
 
   const features = [
     {
@@ -246,16 +185,16 @@ const Home = () => {
 
           <div className="grid grid-cols-4 gap-4">
             {products.map((product) => (
-              <div key={product.id} className="p-1 rounded relative">
+              <Link to={`/product/${product.id}`}><div key={product.id} className="p-1 rounded-xl relative" onClick={() => window.scrollTo(0, 0)}>
                 <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
-                  <CiHeart className="text-2xl" />
+                  <CiHeart className="text-xl" />
                 </div>
 
-                <div className="bg-neutral-100 py-10 mb-4 px-3  hover:shadow-md cursor-pointer transition-shadow duration-300">
+                <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-xl  hover:shadow-md cursor-pointer transition-shadow duration-300">
                   <img
-                    src={product.image}
+                    src={product.images[0]}
                     alt={product.name}
-                    className="w-full h-60 object-contain rounded"
+                    className="w-full h-60 object-contain rounded-xl"
                   />
                 </div>
 
@@ -268,9 +207,9 @@ const Home = () => {
                 </p>
 
                 <div className="flex items-center text-sm">
-                  <Stars />{" "}
+                 <Stars rating={product.rating.average} />
                 </div>
-              </div>
+              </div></Link>
             ))}
           </div>
         </div>
@@ -304,6 +243,12 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* <form action="http://localhost:5000/api/upload" method="POST" enctype="multipart/form-data">
+  <input type="file" name="image" />
+  <button type="submit">Upload</button>
+</form> */}
+
 
       <Footer />
       </div>

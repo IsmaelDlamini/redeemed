@@ -5,69 +5,69 @@ import { RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook } from "react-icons/fa";
 
 const Footer = () => {
-  return <>
-  
-  <footer className="bg-neutral-900 text-white mt-20">
-        <div className="w-[1100px] mx-auto py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+  return (
+    <>
+      <footer className="mt-20 text-white bg-neutral-900">
+        <div className="w-full max-w-[1100px] mx-auto py-12 px-4 md:px-0 grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand Info */}
-          <div className="">
-            <h3 className="text-2xl font-bold font-Montserrat mb-4">
+          <div className="text-center md:text-left">
+            <h3 className="mb-4 text-2xl font-bold font-Montserrat">
               REDEEMED
             </h3>
-            <p className="text-sm font-Outfit text-gray-300">
+            <p className="text-sm text-gray-300 font-Outfit">
               Wear your confidence with REDEEMED — bringing you quality, style,
               and unbeatable offers all across the country.
             </p>
           </div>
 
           {/* Navigation Links */}
-          <div className="">
-            <h4 className="text-lg font-semibold font-PlusJakarta mb-3">
+          <div className="text-center md:text-left">
+            <h4 className="mb-3 text-lg font-semibold font-PlusJakarta">
               Quick Links
             </h4>
-            <ul className="space-y-2 text-sm font-Outfit text-gray-300">
-              <li className="hover:text-white transition cursor-pointer">
+            <ul className="space-y-2 text-sm text-gray-300 font-Outfit">
+              <li className="transition cursor-pointer hover:text-white">
                 All Products
               </li>
-              <li className="hover:text-white transition cursor-pointer">
+              <li className="transition cursor-pointer hover:text-white">
                 Men
               </li>
-              <li className="hover:text-white transition cursor-pointer">
+              <li className="transition cursor-pointer hover:text-white">
                 Women
               </li>
             </ul>
           </div>
 
           {/* Contact and Socials */}
-          <div>
-            <h4 className="text-lg font-semibold font-PlusJakarta mb-3">
+          <div className="text-center md:text-left">
+            <h4 className="mb-3 text-lg font-semibold font-PlusJakarta">
               Connect
             </h4>
-            <p className="flex items-center gap-2 text-sm font-Outfit text-gray-300 mb-2">
+            <p className="flex items-center justify-center gap-2 mb-2 text-sm text-gray-300 md:justify-start font-Outfit">
               <IoLocationSharp className="text-lg" />
               64 Malelane, Arizona
             </p>
 
-            <p className="flex items-center gap-2 text-sm font-Outfit text-gray-300 mb-2">
+            <p className="flex items-center justify-center gap-2 mb-2 text-sm text-gray-300 md:justify-start font-Outfit">
               +27 781402245
             </p>
 
-            <div className="flex items-center gap-4 text-xl mt-4">
-              <RiInstagramFill className="hover:text-orange-400 transition cursor-pointer" />
-              <RiWhatsappFill className="hover:text-green-400 transition cursor-pointer" />
-              <FaFacebook className="hover:text-blue-500 transition cursor-pointer" />
+            <div className="flex items-center justify-center gap-4 mt-4 text-xl md:justify-start">
+              <RiInstagramFill className="transition cursor-pointer hover:text-orange-400" />
+              <RiWhatsappFill className="transition cursor-pointer hover:text-green-400" />
+              <FaFacebook className="transition cursor-pointer hover:text-blue-500" />
             </div>
           </div>
         </div>
 
         {/* Footer Bottom */}
-        <div className="border-t border-neutral-700 mt-8 py-4 text-center text-sm text-gray-400 font-Outfit">
+        <div className="px-2 py-4 mt-8 text-sm text-center text-gray-400 border-t border-neutral-700 font-Outfit">
           © {new Date().getFullYear()} REDEEMED. All rights reserved. - Designed
           and Hosted by Ismael's IT Solutions
         </div>
       </footer>
-
-  </>;
+    </>
+  );
 };
 
 export default Footer;

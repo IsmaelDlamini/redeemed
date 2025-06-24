@@ -96,20 +96,22 @@ const product = () => {
       <Header />
 
       <div className="w-full bg-white">
-        <div className="w-[1000px] mx-auto pt-20">
-          <div className="flex gap-x-10">
-            <div className="w-[480px] h-[480px] flex items-center justify-center rounded-lg border border-gray-200">
+        <div className="w-full max-w-[1000px] mx-auto pt-20 px-2 md:px-0">
+          <div className="flex flex-col md:flex-row gap-y-10 gap-x-10">
+            <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0">
               <img
                 src={product_shirts}
                 alt="Product"
-                className="object-contain"
+                className="object-contain max-h-full max-w-full"
               />
             </div>
 
-            <div>
-              <h1 className="text-4xl font-bold mt-4">Redeemed Bucket Hat</h1>
+            <div className="w-full md:w-auto">
+              <h1 className="text-2xl md:text-4xl font-bold mt-4">
+                Redeemed Bucket Hat
+              </h1>
               <p className="text-lg font-semibold font-Raleway mt-2">R49.99</p>
-              <p className="text-sm text-gray-600 mt-2 w-[80%]">
+              <p className="text-sm text-gray-600 mt-2 w-full md:w-[80%]">
                 This is a stylish and comfortable bucket hat made from
                 high-quality materials. Perfect for sunny days or casual
                 outings.
@@ -118,7 +120,7 @@ const product = () => {
               <div className="mt-4">
                 <div>
                   <span className="font-semibold">Size:</span>
-                  <div className="flex gap-2 mt-2">
+                  <div className="flex gap-2 mt-2 flex-wrap">
                     {["S", "M", "L", "XL"].map((size) => (
                       <button
                         key={size}
@@ -132,7 +134,7 @@ const product = () => {
                 </div>
                 <div className="mt-4">
                   <span className="font-semibold">Color:</span>
-                  <div className="flex gap-2 mt-2">
+                  <div className="flex gap-2 mt-2 flex-wrap">
                     {[
                       { name: "Black", color: "#222" },
                       { name: "White", color: "#fff", border: true },
@@ -154,12 +156,12 @@ const product = () => {
                 </div>
               </div>
 
-              <div className="mt-8 flex gap-4">
-                <button className="bg-neutral-900 text-sm cursor-pointer text-white px-8 py-2 hover:bg-gray-900 transition duration-300 font-normal tracking-wide flex items-center gap-2">
+              <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                <button className="bg-neutral-900 text-sm cursor-pointer text-white px-8 py-2 hover:bg-gray-900 transition duration-300 font-normal tracking-wide flex items-center gap-2 justify-center">
                   <MdOutlineShoppingCart />
                   Add to Cart
                 </button>
-                <button className="bg-white border text-sm border-neutral-900 text-neutral-900 px-8 py-2 hover:bg-orange-100 transition duration-300 font-normal tracking-wide flex items-center gap-2">
+                <button className="bg-white border text-sm border-neutral-900 text-neutral-900 px-8 py-2 hover:bg-orange-100 transition duration-300 font-normal tracking-wide flex items-center gap-2 justify-center">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -251,7 +253,8 @@ const product = () => {
               <li>Perfect for outdoor activities and casual wear</li>
             </ul>
 
-            <div className="mt-10 border-t-[1px] border-gray-300 pt-10">              <div className="flex justify-between items-center mb-4">
+            <div className="mt-10 border-t-[1px] border-gray-300 pt-10">
+              <div className="flex justify-between items-center mb-4">
                 <h3 className="text-xl font-semibold">Product Reviews:</h3>
                 <button
                   onClick={() => setShowReviewForm(!showReviewForm)}
@@ -262,44 +265,67 @@ const product = () => {
               </div>
 
               {showReviewForm && (
-                <form onSubmit={handleSubmitReview} className="bg-gray-50 p-6 rounded-lg mb-6">
+                <form
+                  onSubmit={handleSubmitReview}
+                  className="bg-gray-50 p-6 rounded-lg mb-6"
+                >
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                      <label
+                        htmlFor="name"
+                        className="block text-sm font-medium text-gray-700"
+                      >
                         Name
                       </label>
                       <input
                         type="text"
                         id="name"
                         value={newReview.name}
-                        onChange={(e) => setNewReview({...newReview, name: e.target.value})}
+                        onChange={(e) =>
+                          setNewReview({ ...newReview, name: e.target.value })
+                        }
                         className="mt-1 block w-full border-gray-400 rounded-md border-[1px]  p-2"
                         required
                       />
                     </div>
                     <div>
-                      <label htmlFor="rating" className="block text-sm font-medium text-gray-700">
+                      <label
+                        htmlFor="rating"
+                        className="block text-sm font-medium text-gray-700"
+                      >
                         Rating
                       </label>
                       <select
                         id="rating"
                         value={newReview.rating}
-                        onChange={(e) => setNewReview({...newReview, rating: Number(e.target.value)})}
+                        onChange={(e) =>
+                          setNewReview({
+                            ...newReview,
+                            rating: Number(e.target.value),
+                          })
+                        }
                         className="mt-1 block w-full border-gray-400 rounded-md border-[1px] p-2"
                       >
-                        {[5,4,3,2,1].map(num => (
-                          <option key={num} value={num}>{num} Stars</option>
+                        {[5, 4, 3, 2, 1].map((num) => (
+                          <option key={num} value={num}>
+                            {num} Stars
+                          </option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="comment" className="block text-sm font-medium text-gray-700">
+                      <label
+                        htmlFor="comment"
+                        className="block text-sm font-medium text-gray-700"
+                      >
                         Review
                       </label>
                       <textarea
                         id="comment"
                         value={newReview.comment}
-                        onChange={(e) => setNewReview({...newReview, comment: e.target.value})}
+                        onChange={(e) =>
+                          setNewReview({ ...newReview, comment: e.target.value })
+                        }
                         rows={4}
                         className="mt-1 block w-full border-gray-400 rounded-md border-[1px] p-2"
                         required
@@ -407,13 +433,13 @@ const product = () => {
           <div className="mt-14">
             <h3 className="text-xl font-semibold mb-2">You might also like:</h3>
 
-            <div className="grid grid-cols-4 gap-y-4 gap-x-2 w-[85%]">
-              {products.map((product) => (
-                <div key={product.id} className="p-1 relative rounded-md ">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-4 gap-x-2 w-full md:w-[85%]">
+              {products.slice(0, 2).map((product, idx) => (
+                <div key={product.id} className="p-1 relative rounded-md block sm:hidden">
+                  {/* Only show first two on mobile */}
                   <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
                     <CiHeart className="text-lg" />
                   </div>
-
                   <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
                     <img
                       src={product.image}
@@ -421,20 +447,45 @@ const product = () => {
                       className="w-full h-40 object-contain rounded-md"
                     />
                   </div>
-
                   <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
                     {product.name}
                   </h3>
-
                   <p className="text-sm font-Raleway font-normal mb-2">
                     {product.price}
                   </p>
-
                   <div className="flex items-center text-sm">
-                    <Stars />{" "}
+                    <Stars />
                   </div>
-
-                  <div className="mt-2 w-[90%]">
+                  <div className="mt-2 w-[90%] mx-auto">
+                    <button className="bg-white text-sm text-neutral-900 hover:text-white px-2 py-1 rounded hover:bg-gray-900 transition duration-300 w-full border-[1px] border-neutral-900 flex items-center justify-center gap-2">
+                      Add to Cart
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {/* Show all on sm+ screens */}
+              {products.map((product) => (
+                <div key={product.id} className="p-1 relative rounded-md hidden sm:block">
+                  <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
+                    <CiHeart className="text-lg" />
+                  </div>
+                  <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-40 object-contain rounded-md"
+                    />
+                  </div>
+                  <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
+                    {product.name}
+                  </h3>
+                  <p className="text-sm font-Raleway font-normal mb-2">
+                    {product.price}
+                  </p>
+                  <div className="flex items-center text-sm">
+                    <Stars />
+                  </div>
+                  <div className="mt-2 w-[90%] mx-auto">
                     <button className="bg-white text-sm text-neutral-900 hover:text-white px-2 py-1 rounded hover:bg-gray-900 transition duration-300 w-full border-[1px] border-neutral-900 flex items-center justify-center gap-2">
                       Add to Cart
                     </button>

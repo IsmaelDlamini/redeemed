@@ -16,6 +16,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import products from "../data/products"; // Assuming you have a products data file
 import { Link } from "react-router-dom";
+import mobile_hero from "../assets/mobile_hero.jpg"; // Assuming you have a mobile hero image
 
 const Home = () => {
 
@@ -57,8 +58,15 @@ const Home = () => {
         <img
           src={heroSection}
           alt="Banner"
-          className="object-cover w-full h-full"
+          className="hidden object-cover w-full h-full md:block"
         />
+
+        <img
+          src={mobile_hero}
+          alt="Banner"
+          className="object-cover w-full h-full md:hidden"
+        />
+        
 
         <div className="absolute w-full h-full top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center text-white [background-image:linear-gradient(to_right,rgba(0,0,0,0.98)_0%,rgba(0,0,0,0.9)_50%,rgba(0,0,0,0)_100%)] p-4">
           <div className="w-full max-w-[1100px] mx-auto h-full gap-y-4 flex flex-col justify-center items-start px-2 md:px-0">
@@ -72,7 +80,7 @@ const Home = () => {
               our exclusive collection.
             </p>
 
-            <button className="px-4 py-2 text-lg font-thin text-black transition duration-300 bg-white md:px-6 font-PlusJakarta w-fit md:text-xl">
+            <button className="px-4 py-2 text-sm font-thin text-black transition duration-300 bg-white md:px-6 font-PlusJakarta w-fit md:text-xl ">
               SHOP NOW
             </button>
           </div>

@@ -4,6 +4,8 @@ import { MdClose } from "react-icons/md";
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
 import products from "../data/products";
+import product_bucket_hat from "../assets/product_bucket_hat.png";
+import product_shirts from "../assets/product_shirts.png";
 
 const Cart = () => {
   // Mock cart data - later this would come from your cart context/state management
@@ -15,7 +17,7 @@ const Cart = () => {
       quantity: 1,
       size: "M",
       color: "Black",
-      image: "/src/assets/product_bucket_hat.png",
+      image: product_bucket_hat,
     },
     {
       id: 2,
@@ -24,7 +26,7 @@ const Cart = () => {
       quantity: 2,
       size: "L",
       color: "White",
-      image: "/src/assets/product_shirts.png",
+      image: product_shirts,
     },
   ]);
 

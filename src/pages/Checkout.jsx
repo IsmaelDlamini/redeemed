@@ -2,25 +2,32 @@ import React, { useState } from 'react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import products from '../data/products'
+import product_bucket_hat from "../assets/product_bucket_hat.png";
+import product_shirts from "../assets/product_shirts.png";
+
 
 const Checkout = () => {
   // Example cart items (replace with real cart state in production)
-  const [cartItems] = useState([
-    {
-      id: 1,
-      name: 'Redeemed Bucket Hat',
-      price: 49.99,
-      quantity: 1,
-      image: '/src/assets/product_bucket_hat.png',
-    },
-    {
-      id: 2,
-      name: 'Redeemed Striped Shirt',
-      price: 49.99,
-      quantity: 2,
-      image: '/src/assets/product_shirts.png',
-    },
-  ])
+       const [cartItems, setCartItems] = useState([
+         {
+           id: 1,
+           name: "Redeemed Bucket Hat",
+           price: 49.99,
+           quantity: 1,
+           size: "M",
+           color: "Black",
+           image: product_bucket_hat,
+         },
+         {
+           id: 2,
+           name: "Redeemed Striped Shirt",
+           price: 49.99,
+           quantity: 2,
+           size: "L",
+           color: "White",
+           image: product_shirts,
+         },
+       ]);
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const shipping = subtotal > 200 ? 0 : 50

@@ -13,6 +13,9 @@ import Footer from "../components/Footer";
 import { CiHeart } from "react-icons/ci";
 import Stars from "../components/Stars";
 import { useState } from "react";
+import products from "../data/products.jsx";
+import { useParams } from "react-router-dom";
+
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -31,33 +34,9 @@ const product = () => {
     setNewReview({ name: "", rating: 5, comment: "" });
   };
 
-  const products = [
-    {
-      id: 1,
-      name: "Redeemed Cap",
-      price: "R49.99",
-      image: product_cap,
-    },
+const { id } = useParams();
+const productDetails = products.find(x => x.id === id);
 
-    {
-      id: 3,
-      name: "Redeemed Bucket Hat",
-      price: "R49.99",
-      image: product_bucket_hat,
-    },
-    {
-      id: 4,
-      name: "Redeemed Striped Shirt",
-      price: "R49.99",
-      image: product_shirts,
-    },
-    {
-      id: 5,
-      name: "Male's Shirt",
-      price: "R49.99",
-      image: product_shirt,
-    },
-  ];
 
   const productReviews = [
     {
@@ -100,31 +79,29 @@ const product = () => {
           <div className="flex flex-col md:flex-row gap-y-10 gap-x-10">
             <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0">
               <img
-                src={product_shirts}
+                src={productDetails.images[0]}
                 alt="Product"
-                className="object-contain max-h-full max-w-full"
+                className="object-contain max-w-full max-h-full"
               />
             </div>
 
             <div className="w-full md:w-auto">
-              <h1 className="text-2xl md:text-4xl font-bold mt-4">
-                Redeemed Bucket Hat
+              <h1 className="mt-4 text-2xl font-bold md:text-4xl">
+              {productDetails.name}
               </h1>
-              <p className="text-lg font-semibold font-Raleway mt-2">R49.99</p>
+              <p className="mt-2 text-lg font-semibold font-Raleway">{productDetails.price}</p>
               <p className="text-sm text-gray-600 mt-2 w-full md:w-[80%]">
-                This is a stylish and comfortable bucket hat made from
-                high-quality materials. Perfect for sunny days or casual
-                outings.
+                {productDetails.description}
               </p>
 
               <div className="mt-4">
                 <div>
                   <span className="font-semibold">Size:</span>
-                  <div className="flex gap-2 mt-2 flex-wrap">
-                    {["S", "M", "L", "XL"].map((size) => (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {productDetails.sizes.map((size) => (
                       <button
                         key={size}
-                        className="px-4 py-1 border border-gray-300 rounded hover:bg-orange-100 focus:bg-orange-200 transition"
+                        className="px-4 py-1 transition border border-gray-300 rounded hover:bg-orange-100 focus:bg-orange-200"
                         type="button"
                       >
                         {size}
@@ -134,14 +111,8 @@ const product = () => {
                 </div>
                 <div className="mt-4">
                   <span className="font-semibold">Color:</span>
-                  <div className="flex gap-2 mt-2 flex-wrap">
-                    {[
-                      { name: "Black", color: "#222" },
-                      { name: "White", color: "#fff", border: true },
-                      { name: "Red", color: "#e53e3e" },
-                      { name: "Blue", color: "#2563eb" },
-                      { name: "Green", color: "#22c55e" },
-                    ].map((c) => (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {productDetails.colors.map((c) => (
                       <button
                         key={c.name}
                         className={`w-8 h-8 rounded-full border-2 ${
@@ -156,12 +127,12 @@ const product = () => {
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <button className="bg-neutral-900 text-sm cursor-pointer text-white px-8 py-2 hover:bg-gray-900 transition duration-300 font-normal tracking-wide flex items-center gap-2 justify-center">
+              <div className="flex flex-col gap-4 mt-8 sm:flex-row">
+                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide text-white transition duration-300 cursor-pointer bg-neutral-900 hover:bg-gray-900">
                   <MdOutlineShoppingCart />
                   Add to Cart
                 </button>
-                <button className="bg-white border text-sm border-neutral-900 text-neutral-900 px-8 py-2 hover:bg-orange-100 transition duration-300 font-normal tracking-wide flex items-center gap-2 justify-center">
+                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide transition duration-300 bg-white border border-neutral-900 text-neutral-900 hover:bg-orange-100">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -181,27 +152,19 @@ const product = () => {
               </div>
 
               {/* Interesting: Social Proof */}
-              <div className="mt-6 flex items-center gap-3">
+              <div className="flex items-center gap-3 mt-6">
                 <span className="flex items-center text-yellow-500">
                   {/* Star icons */}
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <svg
-                      key={i}
-                      className="w-5 h-5 fill-current"
-                      viewBox="0 0 20 20"
-                    >
-                      <polygon points="10,1 12.59,7.36 19.51,7.64 14,12.14 15.82,19.02 10,15.27 4.18,19.02 6,12.14 0.49,7.64 7.41,7.36" />
-                    </svg>
-                  ))}
+                 <Stars rating={productDetails.rating.average}/>
                 </span>
-                <span className="text-sm text-gray-600">(124 reviews)</span>
+                <span className="text-sm text-gray-600">({productDetails.rating.count}) Reviews</span>
                 <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
                   Best Seller
                 </span>
               </div>
 
               {/* Interesting: Delivery info */}
-              <div className="mt-4 flex items-center gap-2 text-sm text-gray-700">
+              <div className="flex items-center gap-2 mt-4 text-sm text-gray-700">
                 <svg
                   className="w-5 h-5 text-orange-500"
                   fill="none"
@@ -217,7 +180,7 @@ const product = () => {
                 </svg>
                 <span>Free delivery on orders over R200</span>
               </div>
-              <div className="mt-1 flex items-center gap-2 text-sm text-gray-700">
+              <div className="flex items-center gap-2 mt-1 text-sm text-gray-700">
                 <svg
                   className="w-5 h-5 text-blue-500"
                   fill="none"
@@ -237,7 +200,7 @@ const product = () => {
           </div>
 
           <div className="border-t-[1px] border-gray-300 mt-10 pt-6">
-            <h2 className="text-xl font-bold mt-6">Product Details</h2>
+            <h2 className="mt-6 text-xl font-bold">Product Details</h2>
 
             <p className="mt-4 text-gray-700">
               The Redeemed Bucket Hat combines style and comfort, making it an
@@ -245,7 +208,7 @@ const product = () => {
               offers protection from the sun while complementing a wide range of
               outfits.
             </p>
-            <ul className="list-disc ml-6 mt-4 text-gray-700 space-y-2">
+            <ul className="mt-4 ml-6 space-y-2 text-gray-700 list-disc">
               <li>Breathable and lightweight design</li>
               <li>Unisex fit, suitable for all ages</li>
               <li>Available in multiple colors and sizes</li>
@@ -254,11 +217,11 @@ const product = () => {
             </ul>
 
             <div className="mt-10 border-t-[1px] border-gray-300 pt-10">
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-semibold">Product Reviews:</h3>
                 <button
                   onClick={() => setShowReviewForm(!showReviewForm)}
-                  className="bg-neutral-900 text-white px-4 py-2 rounded hover:bg-neutral-700 cursor-pointer transition duration-300"
+                  className="px-4 py-2 text-white transition duration-300 rounded cursor-pointer bg-neutral-900 hover:bg-neutral-700"
                 >
                   Write a Review
                 </button>
@@ -267,7 +230,7 @@ const product = () => {
               {showReviewForm && (
                 <form
                   onSubmit={handleSubmitReview}
-                  className="bg-gray-50 p-6 rounded-lg mb-6"
+                  className="p-6 mb-6 rounded-lg bg-gray-50"
                 >
                   <div className="space-y-4">
                     <div>
@@ -324,7 +287,10 @@ const product = () => {
                         id="comment"
                         value={newReview.comment}
                         onChange={(e) =>
-                          setNewReview({ ...newReview, comment: e.target.value })
+                          setNewReview({
+                            ...newReview,
+                            comment: e.target.value,
+                          })
                         }
                         rows={4}
                         className="mt-1 block w-full border-gray-400 rounded-md border-[1px] p-2"
@@ -334,14 +300,14 @@ const product = () => {
                     <div className="flex gap-2">
                       <button
                         type="submit"
-                        className="bg-neutral-900 text-white px-4 py-2 rounded hover:bg-orange-600 transition duration-300"
+                        className="px-4 py-2 text-white transition duration-300 rounded bg-neutral-900 hover:bg-orange-600"
                       >
                         Submit Review
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowReviewForm(false)}
-                        className="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition duration-300"
+                        className="px-4 py-2 text-gray-700 transition duration-300 bg-gray-300 rounded hover:bg-gray-400"
                       >
                         Cancel
                       </button>
@@ -358,7 +324,7 @@ const product = () => {
                       index === currentReview ? "block" : "hidden"
                     } bg-gray-50 p-4 rounded-lg`}
                   >
-                    <div className="flex justify-between items-center">
+                    <div className="flex items-center justify-between">
                       <h4 className="font-semibold">{review.name}</h4>
                       <span className="text-sm text-gray-500">
                         {review.date}
@@ -396,33 +362,33 @@ const product = () => {
 
             {/* Interesting: FAQ */}
             <div className="mt-12 border-t-[1px] border-gray-300 pt-10">
-              <h3 className="text-xl font-semibold mb-6">
+              <h3 className="mb-6 text-xl font-semibold">
                 Frequently Asked Questions
               </h3>
               <div className="space-y-2">
-                <details className="bg-gray-50 rounded p-2">
-                  <summary className="cursor-pointer font-medium">
+                <details className="p-2 rounded bg-gray-50">
+                  <summary className="font-medium cursor-pointer">
                     Is this hat machine washable?
                   </summary>
-                  <p className="text-sm mt-1 text-gray-700">
+                  <p className="mt-1 text-sm text-gray-700">
                     Yes, it is safe for machine wash. Use cold water and gentle
                     cycle for best results.
                   </p>
                 </details>
-                <details className="bg-gray-50 rounded p-2">
-                  <summary className="cursor-pointer font-medium">
+                <details className="p-2 rounded bg-gray-50">
+                  <summary className="font-medium cursor-pointer">
                     What is the return policy?
                   </summary>
-                  <p className="text-sm mt-1 text-gray-700">
+                  <p className="mt-1 text-sm text-gray-700">
                     You can return the product within 30 days for a full refund
                     if you are not satisfied.
                   </p>
                 </details>
-                <details className="bg-gray-50 rounded p-2">
-                  <summary className="cursor-pointer font-medium">
+                <details className="p-2 rounded bg-gray-50">
+                  <summary className="font-medium cursor-pointer">
                     Do you ship internationally?
                   </summary>
-                  <p className="text-sm mt-1 text-gray-700">
+                  <p className="mt-1 text-sm text-gray-700">
                     Currently, we only ship within South Africa.
                   </p>
                 </details>
@@ -431,60 +397,40 @@ const product = () => {
           </div>
 
           <div className="mt-14">
-            <h3 className="text-xl font-semibold mb-2">You might also like:</h3>
+            <h3 className="mb-2 text-xl font-semibold">You might also like:</h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-4 gap-x-2 w-full md:w-[85%]">
-              {products.slice(0, 2).map((product, idx) => (
-                <div key={product.id} className="p-1 relative rounded-md block sm:hidden">
-                  {/* Only show first two on mobile */}
-                  <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
+              {products.map((product, index) => (
+                <div
+                  key={product.id}
+                  className={`relative p-1 rounded-md ${
+                    index > 1 ? "hidden sm:block" : ""
+                  }`}
+                >
+                  <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
                     <CiHeart className="text-lg" />
                   </div>
-                  <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
+
+                  <div className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md">
                     <img
-                      src={product.image}
+                      src={product.images[0]}
                       alt={product.name}
-                      className="w-full h-40 object-contain rounded-md"
+                      className="object-contain w-full h-40 rounded-md"
                     />
                   </div>
-                  <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
+
+                  <h3 className="mb-1 text-base font-semibold text-balance line-clamp-2 font-Raleway text-neutral-800">
                     {product.name}
                   </h3>
-                  <p className="text-sm font-Raleway font-normal mb-2">
+
+                  <p className="mb-2 text-sm font-normal font-Raleway">
                     {product.price}
                   </p>
+
                   <div className="flex items-center text-sm">
-                    <Stars />
+                    <Stars rating={product.rating.average} />{" "}
                   </div>
-                  <div className="mt-2 w-[90%] mx-auto">
-                    <button className="bg-white text-sm text-neutral-900 hover:text-white px-2 py-1 rounded hover:bg-gray-900 transition duration-300 w-full border-[1px] border-neutral-900 flex items-center justify-center gap-2">
-                      Add to Cart
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {/* Show all on sm+ screens */}
-              {products.map((product) => (
-                <div key={product.id} className="p-1 relative rounded-md hidden sm:block">
-                  <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
-                    <CiHeart className="text-lg" />
-                  </div>
-                  <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-40 object-contain rounded-md"
-                    />
-                  </div>
-                  <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
-                    {product.name}
-                  </h3>
-                  <p className="text-sm font-Raleway font-normal mb-2">
-                    {product.price}
-                  </p>
-                  <div className="flex items-center text-sm">
-                    <Stars />
-                  </div>
+
                   <div className="mt-2 w-[90%] mx-auto">
                     <button className="bg-white text-sm text-neutral-900 hover:text-white px-2 py-1 rounded hover:bg-gray-900 transition duration-300 w-full border-[1px] border-neutral-900 flex items-center justify-center gap-2">
                       Add to Cart

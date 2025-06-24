@@ -11,28 +11,26 @@ import product_trackpants from "../assets/product_trackpants.png";
 import Stars from "../components/Stars";
 import { CiHeart } from "react-icons/ci";
 import Footer from "../components/Footer";
-import products from "../data/products"; 
+import products from "../data/products";
 
 const Products = () => {
-
-
   return (
     <>
       <Header />
 
-      <div className="w-full pt-8 bg-neutral-100 flex justify-center">
+      <div className="flex flex-col items-start justify-center w-full px-4 pt-8 bg-neutral-100 lg:flex-row">
         {/* Sidebar */}
-        <div className="bg-white w-[300px] flex flex-col  shadow-sm rounded-lg">
-          <div className="w-full p-3 border-b border-neutral-200 font-semibold font-Raleway text-neutral-800">
+        <div className="bg-white w-full lg:w-[300px] mb-4 lg:mb-0 flex-shrink-0 shadow-sm rounded-lg">
+          <div className="w-full p-3 font-semibold border-b border-neutral-200 font-Raleway text-neutral-800">
             Categories and Filters
           </div>
-          <div className="p-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-4 p-4">
             {/* Category */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Category
               </label>
-              <select className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400 transition">
+              <select className="w-full px-3 py-2 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400">
                 <option>All</option>
                 <option>T-Shirts</option>
                 <option>Hoodies</option>
@@ -41,149 +39,139 @@ const Products = () => {
                 <option>Accessories</option>
               </select>
             </div>
+
             {/* Size */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Size
               </label>
-              <div className="flex gap-2 flex-wrap">
+              <div className="flex flex-wrap gap-2">
                 {["XS", "S", "M", "L", "XL", "XXL"].map((size) => (
                   <button
                     key={size}
-                    className="border border-neutral-300 rounded-lg px-3 py-1 text-sm hover:bg-neutral-200 transition"
+                    className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
                   >
                     {size}
                   </button>
                 ))}
               </div>
             </div>
+
             {/* Color */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Color
               </label>
-              <div className="flex gap-2 flex-wrap">
-                {["Black", "White", "Blue", "Red", "Green", "Yellow"].map(
-                  (color) => (
-                    <button
-                      key={color}
-                      className="border border-neutral-300 rounded-lg px-3 py-1 text-sm hover:bg-neutral-200 transition"
-                    >
-                      {color}
-                    </button>
-                  )
-                )}
+              <div className="flex flex-wrap gap-2">
+                {["Black", "White", "Blue", "Red", "Green", "Yellow"].map((color) => (
+                  <button
+                    key={color}
+                    className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
+                  >
+                    {color}
+                  </button>
+                ))}
               </div>
             </div>
+
             {/* Price Range */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Price Range
               </label>
               <div className="flex gap-2">
                 <input
                   type="number"
                   placeholder="Min"
-                  className="w-16 border border-neutral-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400 transition"
+                  className="w-16 px-2 py-1 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
                 />
                 <span className="text-neutral-500">-</span>
                 <input
                   type="number"
                   placeholder="Max"
-                  className="w-16 border border-neutral-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400 transition"
+                  className="w-16 px-2 py-1 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
                 />
               </div>
             </div>
-            <button className="mt-2 bg-neutral-800 text-white rounded-lg px-4 py-2 text-sm hover:bg-neutral-700 transition">
+
+            <button className="px-4 py-2 mt-2 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700">
               Apply Filters
             </button>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="w-[800px] flex flex-col space-y-2 items-center justify-center ml-4">
+        <div className="w-full lg:w-[800px] flex flex-col space-y-4 items-center justify-center lg:ml-4">
           {/* Top Bar */}
-          <div className="w-full bg-white flex items-center justify-center flex-col gap-y-4 h-[15%] shadow-sm rounded-lg">
-            <div className="w-full flex items-center justify-between px-6 py-2">
-              <span className="text-sm text-neutral-700">
-                Showing 0 products
-              </span>
-              <div className="flex items-center gap-2">
-                <label htmlFor="sort" className="text-sm text-neutral-700">
-                  Sort by:
-                </label>
-                <div className="relative">
-                  <select
-                    id="sort"
-                    className="appearance-none border border-neutral-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-neutral-400 transition pr-8"
-                    defaultValue="relevance"
-                  >
-                    <option value="relevance">Relevance</option>
-                    <option value="priceLowHigh">Price: Low to High</option>
-                    <option value="priceHighLow">Price: High to Low</option>
-                    <option value="newest">Newest</option>
-                    <option value="rating">Rating</option>
-                  </select>
-                  {/* Dropdown arrow */}
-                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400">
-                    ▼
-                  </span>
-                </div>
+          <div className="flex flex-col items-start justify-between w-full gap-3 px-4 py-3 bg-white rounded-lg shadow-sm sm:flex-row sm:items-center">
+            <span className="text-sm text-neutral-700">
+              Showing {products.length} products
+            </span>
+            <div className="flex items-center gap-2">
+              <label htmlFor="sort" className="text-sm text-neutral-700">
+                Sort by:
+              </label>
+              <div className="relative">
+                <select
+                  id="sort"
+                  className="px-3 py-2 pr-8 text-sm transition bg-white border rounded-lg appearance-none border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                  defaultValue="relevance"
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="priceLowHigh">Price: Low to High</option>
+                  <option value="priceHighLow">Price: High to Low</option>
+                  <option value="newest">Newest</option>
+                  <option value="rating">Rating</option>
+                </select>
+                <span className="absolute -translate-y-1/2 pointer-events-none right-2 top-1/2 text-neutral-400">
+                  ▼
+                </span>
               </div>
             </div>
           </div>
 
           {/* Products Grid */}
-          <div className="w-full bg-white flex items-center justify-center flex-col gap-y-4 pt-2 shadow-sm rounded-lg pb-5">
-            <div className="grid grid-cols-4 gap-y-4 gap-x-2 w-[98%] mx-auto">
+          <div className="flex flex-col w-full pt-4 pb-5 bg-white rounded-lg shadow-sm gap-y-4">
+            <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4">
               {products.map((product) => (
-                <div key={product.id} className="p-1 relative rounded-md ">
-                  <div className="absolute top-4 right-4 z-10 border border-neutral-300 rounded-full p-2 bg-white hover:bg-neutral-100 transition duration-300">
+                <div key={product.id} className="relative p-1 rounded-md">
+                  <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
                     <CiHeart className="text-lg" />
                   </div>
 
-                  <div className="bg-neutral-100 py-10 mb-4 px-3 rounded-md  hover:shadow-md cursor-pointer transition-shadow duration-300">
+                  <div className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md">
                     <img
                       src={product.images[0]}
                       alt={product.name}
-                      className="w-full h-40 object-contain rounded-md"
+                      className="object-contain w-full h-24 rounded-md md:h-40"
                     />
                   </div>
 
-                  <h3 className="text-balance text-base line-clamp-2 font-semibold font-Raleway mb-1 text-neutral-800">
+                  <h3 className="mb-1 text-sm font-semibold md:text-base text-balance line-clamp-2 font-Raleway text-neutral-800">
                     {product.name}
                   </h3>
 
-                  <p className="text-sm font-Raleway font-normal mb-2">
+                  <p className="mb-2 text-sm font-normal font-Raleway">
                     {product.price}
                   </p>
 
                   <div className="flex items-center text-sm">
-                 <Stars rating={product.rating.average} />
+                    <Stars rating={product.rating.average} />
                   </div>
                 </div>
               ))}
             </div>
 
-
-             <div> 
-
-                <button className="mt-4 bg-neutral-800 text-white rounded-lg px-6 py-2 text-sm hover:bg-neutral-700 transition">
-                    Load More Products
-                        </button>
-
-              </div>
-
-
+            <div className="flex justify-center w-full">
+              <button className="px-6 py-2 mt-4 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700">
+                Load More Products
+              </button>
+            </div>
           </div>
-
-             
-
         </div>
       </div>
 
-<Footer />
-
+      <Footer />
     </>
   );
 };

@@ -12,8 +12,54 @@ import Stars from "../components/Stars";
 import { CiHeart } from "react-icons/ci";
 import Footer from "../components/Footer";
 import products from "../data/products";
+import { useState, useEffect } from "react";
+import { useMemo } from "react";
+import axios from "axios";
 
 const Products = () => {
+  const [filters, setFilters] = useState({
+    category: "",
+    size: "",
+    color: "",
+    priceMin: "",
+    priceMax: "",
+  });
+
+  const [serverProducts, setServerProducts] = useState([]);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get("http://localhost:5000/api/products");
+        setServerProducts(response.data);
+        console.log("Fetched products:", response.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    return serverProducts.filter((product) => {
+      if (filters.category && product.category !== filters.category)
+        return false;
+      if (filters.gender && product.gender !== filters.gender) return false;
+      if (filters.size && !product.sizes.includes(filters.size)) return false;
+      if (
+        filters.color &&
+        !product.colors.some(
+          (c) => c.name.toLowerCase() === filters.color.toLowerCase()
+        )
+      )
+        return false;
+      if (filters.priceMin && product.price < Number(filters.priceMin))
+        return false;
+      if (filters.priceMax && product.price > Number(filters.priceMax))
+        return false;
+      return true;
+    });
+  }, [filters]);
+
   return (
     <>
       <Header />
@@ -63,14 +109,16 @@ const Products = () => {
                 Color
               </label>
               <div className="flex flex-wrap gap-2">
-                {["Black", "White", "Blue", "Red", "Green", "Yellow"].map((color) => (
-                  <button
-                    key={color}
-                    className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
-                  >
-                    {color}
-                  </button>
-                ))}
+                {["Black", "White", "Blue", "Red", "Green", "Yellow"].map(
+                  (color) => (
+                    <button
+                      key={color}
+                      className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
+                    >
+                      {color}
+                    </button>
+                  )
+                )}
               </div>
             </div>
 
@@ -133,8 +181,8 @@ const Products = () => {
           {/* Products Grid */}
           <div className="flex flex-col w-full pt-4 pb-5 bg-white rounded-lg shadow-sm gap-y-4">
             <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4">
-              {products.map((product) => (
-                <div key={product.id} className="relative p-1 rounded-md">
+              {serverProducts.map((product) => (
+                <div key={product._id} className="relative p-1 rounded-md">
                   <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
                     <CiHeart className="text-lg" />
                   </div>
@@ -143,7 +191,7 @@ const Products = () => {
                     <img
                       src={product.images[0]}
                       alt={product.name}
-                      className="object-contain w-full h-24 rounded-md md:h-40"
+                      className="object-cover w-full h-24 rounded-md md:h-32"
                     />
                   </div>
 
@@ -152,7 +200,7 @@ const Products = () => {
                   </h3>
 
                   <p className="mb-2 text-sm font-normal font-Raleway">
-                    {product.price}
+                   R {product.price}
                   </p>
 
                   <div className="flex items-center text-sm">

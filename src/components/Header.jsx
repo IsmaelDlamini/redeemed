@@ -77,9 +77,9 @@ const Header = () => {
 
           {/* Right icons */}
           <div className="items-center justify-between hidden w-full md:flex gap-x-2 md:gap-x-4 md:w-auto md:justify-end">
-            <p className="flex items-center gap-1 text-base font-light transition duration-300 cursor-pointer text-neutral-900 font-Outfit md:text-lg hover:text-neutral-500">
+            <Link to={"/account"}><p className="flex items-center gap-1 text-base font-light transition duration-300 cursor-pointer text-neutral-900 font-Outfit md:text-lg hover:text-neutral-500">
               <FaRegUser /> Account
-            </p>
+            </p></Link>
             <Link to={"/cart"}>
               <p className="relative flex items-center gap-1 text-base font-light transition duration-300 cursor-pointer text-neutral-900 font-Outfit md:text-lg hover:text-neutral-500">
                 <MdOutlineShoppingCart /> Cart

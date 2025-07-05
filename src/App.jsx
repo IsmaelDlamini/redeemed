@@ -8,6 +8,7 @@ import Products from './pages/Products'
 import Product from './pages/product'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
+import Account from './pages/Account'
 
 function App() {
   
@@ -23,6 +24,9 @@ function App() {
           <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="*" element={<h1>404 Not Found</h1>} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/products/men" element={<Products />} />
+        <Route path="/products/women" element={<Products />} />
       </Routes>
     </Router>
     </>

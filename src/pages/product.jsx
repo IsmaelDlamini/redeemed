@@ -15,7 +15,10 @@ import Stars from "../components/Stars";
 import { useState } from "react";
 import products from "../data/products.jsx";
 import { useParams } from "react-router-dom";
-
+import { useLocation } from "react-router-dom";
+import axios from "axios";
+import { useEffect } from "react";
+import "../css/global.css"
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -26,6 +29,8 @@ const product = () => {
     comment: "",
   });
 
+  const productId = useLocation().state?.productId;
+
   const handleSubmitReview = (e) => {
     e.preventDefault();
     // Here you would typically send the review to your backend
@@ -34,9 +39,28 @@ const product = () => {
     setNewReview({ name: "", rating: 5, comment: "" });
   };
 
-const { id } = useParams();
-const productDetails = products.find(x => x.id === id);
+  const { id } = useParams();
+  const productDetails = products.find((x) => x.id === id);
 
+  const [serverProductDetails, setServerProductDetails] = useState();
+
+  useEffect(() => {
+    const fetchProductDetails = async () => {
+      try {
+        const response = await axios.get(
+          `http://localhost:5000/api/products/${productId}`
+        );
+        setServerProductDetails(response.data);
+        console.log("Fetched product details:", response.data);
+        console.log(response);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+    fetchProductDetails();
+  }, []);
+
+  const location = useLocation();
 
   const productReviews = [
     {
@@ -78,51 +102,79 @@ const productDetails = products.find(x => x.id === id);
         <div className="w-full max-w-[1000px] mx-auto pt-20 px-2 md:px-0">
           <div className="flex flex-col md:flex-row gap-y-10 gap-x-10">
             <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0">
-              <img
-                src={productDetails.images[0]}
-                alt="Product"
-                className="object-contain max-w-full max-h-full"
-              />
+              {serverProductDetails ? (
+                <img
+                  src={serverProductDetails.images[0]}
+                  alt="Product"
+                  className="object-contain max-w-full max-h-full"
+                />
+              ) : (
+                <div className="loader"></div>
+              )}
             </div>
 
             <div className="w-full md:w-auto">
               <h1 className="mt-4 text-2xl font-bold md:text-4xl">
-              {productDetails.name}
+                {serverProductDetails ? (
+                  serverProductDetails.name
+                ) : (
+                  <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
+                )}
               </h1>
-              <p className="mt-2 text-lg font-semibold font-Raleway">{productDetails.price}</p>
+              <p className="mt-2 text-lg font-semibold font-Raleway">
+                R {serverProductDetails ? (
+                  serverProductDetails.price
+                ) : (
+                  <span className="inline-block h-6 w-24 bg-gray-200 rounded animate-pulse"></span>
+                )}
+              </p>
               <p className="text-sm text-gray-600 mt-2 w-full md:w-[80%]">
-                {productDetails.description}
+                {serverProductDetails ? (
+                  serverProductDetails.description
+                ) : (
+                  <span className="block h-4 w-full bg-gray-200 rounded animate-pulse mb-1"></span>
+                )}
               </p>
 
               <div className="mt-4">
                 <div>
                   <span className="font-semibold">Size:</span>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {productDetails.sizes.map((size) => (
-                      <button
-                        key={size}
-                        className="px-4 py-1 transition border border-gray-300 rounded hover:bg-orange-100 focus:bg-orange-200"
-                        type="button"
-                      >
-                        {size}
-                      </button>
-                    ))}
+                    {serverProductDetails ? (
+                      serverProductDetails.sizes.map((size) => (
+                        <button
+                          key={size}
+                          className="px-4 py-1 transition border border-gray-300 rounded hover:bg-orange-100 focus:bg-orange-200"
+                          type="button"
+                        >
+                          {size}
+                        </button>
+                      ))
+                    ) : (
+                      Array(4).fill(0).map((_, i) => (
+                        <span key={i} className="inline-block h-8 w-12 bg-gray-200 rounded animate-pulse"></span>
+                      ))
+                    )}
                   </div>
                 </div>
                 <div className="mt-4">
                   <span className="font-semibold">Color:</span>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {productDetails.colors.map((c) => (
-                      <button
-                        key={c.name}
-                        className={`w-8 h-8 rounded-full border-2 ${
-                          c.border ? "border-gray-300" : "border-transparent"
-                        } hover:ring-2 ring-orange-300 transition`}
-                        style={{ backgroundColor: c.color }}
-                        type="button"
-                        aria-label={c.name}
-                      />
-                    ))}
+                    {serverProductDetails ? (
+                      serverProductDetails.colors.map((c) => (
+                        <button
+                          key={c.name}
+                          className={`w-8 h-8 rounded-full border-2 ${c.border ? "border-gray-300" : "border-transparent"} hover:ring-2 ring-orange-300 transition`}
+                          style={{ backgroundColor: c.color }}
+                          type="button"
+                          aria-label={c.name}
+                        />
+                      ))
+                    ) : (
+                      Array(4).fill(0).map((_, i) => (
+                        <span key={i} className="inline-block w-8 h-8 rounded-full bg-gray-200 animate-pulse"></span>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
@@ -155,9 +207,21 @@ const productDetails = products.find(x => x.id === id);
               <div className="flex items-center gap-3 mt-6">
                 <span className="flex items-center text-yellow-500">
                   {/* Star icons */}
-                 <Stars rating={productDetails.rating.average}/>
+                  {serverProductDetails ? (
+                    <Stars rating={serverProductDetails.rating.average} />
+                  ) : (
+                    <span className="inline-block h-5 w-24 bg-gray-200 rounded animate-pulse"></span>
+                  )}
                 </span>
-                <span className="text-sm text-gray-600">({productDetails.rating.count}) Reviews</span>
+                <span className="text-sm text-gray-600">
+                  (
+                  {serverProductDetails ? (
+                    serverProductDetails.rating.count
+                  ) : (
+                    <span className="inline-block h-4 w-10 bg-gray-200 rounded animate-pulse"></span>
+                  )}
+                  ) Reviews
+                </span>
                 <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
                   Best Seller
                 </span>

@@ -17,6 +17,8 @@ import Footer from "../components/Footer";
 import products from "../data/products"; // Assuming you have a products data file
 import { Link } from "react-router-dom";
 import mobile_hero from "../assets/mobile_hero.jpg"; // Assuming you have a mobile hero image
+import axios from "axios";
+import { useEffect, useState } from "react";
 
 const Home = () => {
   const features = [
@@ -45,6 +47,21 @@ const Home = () => {
       img: "https://bytedrip.shop/wp-content/uploads/2020/09/lock-free-img.png",
     },
   ];
+
+  // Uncomment the following lines if you want to fetch products from an API
+  const [serverProducts, setServerProducts] = useState([]);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get("http://localhost:5000/api/products");
+        setServerProducts(response.data);
+        console.log("Fetched products:", response.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   return (
     <>
@@ -188,11 +205,16 @@ const Home = () => {
             </p>
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {products.map((product) => (
-                <Link to={`/product/${product.id}`} key={product.id}>
+              {serverProducts.map((product) => (
+                <Link to={`/product/${product.slug}`} key={product._id}
+                
+                state={{ productId: product._id }}
+                >
                   <div
                     className="relative p-1 rounded-xl"
-                    onClick={() => window.scrollTo(0, 0)}
+                    onClick={() => {window.scrollTo(0, 0)
+                      
+                    }}
                   >
                     <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
                       <CiHeart className="text-xl" />
@@ -202,7 +224,7 @@ const Home = () => {
                       <img
                         src={product.images[0]}
                         alt={product.name}
-                        className="object-contain w-full h-40 rounded-xl"
+                        className="object-contain w-full h-40 md:h-52 rounded-xl"
                       />
                     </div>
 
@@ -211,7 +233,7 @@ const Home = () => {
                     </h3>
 
                     <p className="mb-2 text-sm font-normal font-Raleway">
-                      {product.price}
+                      R{product.price}
                     </p>
 
                     <div className="flex items-center text-sm">

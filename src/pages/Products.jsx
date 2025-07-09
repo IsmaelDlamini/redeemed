@@ -128,6 +128,7 @@ const Products = () => {
     
   }, [appliedFilters, serverProducts, sortOption]);
 
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
 
   return (
@@ -136,11 +137,25 @@ const Products = () => {
 
       <div className="flex flex-col items-start justify-center w-full px-4 pt-8 bg-neutral-100 lg:flex-row">
         {/* Sidebar */}
-        <div className="bg-white w-full lg:w-[300px] mb-4 lg:mb-0 flex-shrink-0 shadow-sm rounded-lg sticky top-40 z-20">
-          <div className="w-full p-3 font-semibold border-b border-neutral-200 font-Raleway text-neutral-800 bg-white sticky top-0 z-30">
-            Categories and Filters
+        <div className="bg-white w-full lg:w-[300px] mb-4 lg:mb-0 flex-shrink-0 shadow-sm rounded-lg sticky top-28 md:top-40 z-20">
+          {/* Mobile: Dropdown button, Desktop: unchanged */}
+          <div className="w-full p-3 font-semibold border-b border-neutral-200 font-Raleway text-neutral-800 bg-white sticky top-0 z-30 flex items-center justify-between lg:block">
+            <span>Categories and Filters</span>
+            {/* Only show dropdown button on mobile */}
+            <button
+              className="block lg:hidden ml-2 text-neutral-700 focus:outline-none"
+              onClick={() => setShowMobileFilters((v) => !v)}
+              aria-label="Show filters"
+            >
+              {showMobileFilters ? (
+                <span>&#9650;</span> /* Up arrow */
+              ) : (
+                <span>&#9660;</span> /* Down arrow */
+              )}
+            </button>
           </div>
-          <div className="flex flex-col gap-4 p-4">
+          {/* Mobile: Collapsible, Desktop: always visible */}
+          <div className={`flex flex-col gap-4 p-4 ${showMobileFilters ? '' : 'hidden'} lg:flex lg:p-4`}>
             {/* Category */}
             <div>
               <label className="block mb-1 text-sm font-medium text-neutral-700">
@@ -266,7 +281,10 @@ const Products = () => {
 
             <button
               className="px-4 py-2 mt-2 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700"
-              onClick={() => setAppliedFilters({ ...filters })}
+              onClick={() => {
+                setAppliedFilters({ ...filters });
+                if (window.innerWidth < 1024) setShowMobileFilters(false);
+              }}
             >
               Apply Filters
             </button>
@@ -276,7 +294,7 @@ const Products = () => {
         {/* Main Content */}
         <div className="w-full lg:w-[800px] flex flex-col space-y-4 items-center justify-center lg:ml-4">
           {/* Top Bar */}
-          <div className="flex flex-col items-start justify-between w-full gap-3 px-4 py-3 bg-white rounded-lg shadow-sm sm:flex-row sm:items-center">
+          <div className="flex flex-col sticky top-40 z-30 md:relative md:top-auto items-start justify-between w-full gap-3 px-4 py-3 bg-white rounded-lg shadow-sm sm:flex-row sm:items-center">
             <span className="text-sm text-neutral-700">
               Showing{" "}
               {serverProducts.length === 0 ? 0 : filteredProducts.length}{" "}

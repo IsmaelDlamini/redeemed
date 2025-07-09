@@ -19,7 +19,9 @@ import { useParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { useEffect } from "react";
-import "../css/global.css"
+import "../css/global.css";
+import ReactMarkdown from "react-markdown";
+import { Link } from "react-router-dom";
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -36,7 +38,8 @@ const product = () => {
   // State for product image gallery
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
-  const productId = useLocation().state?.productId;
+  const location = useLocation();
+  const productId = location.state?.productId;
 
   const handleSubmitReview = (e) => {
     e.preventDefault();
@@ -50,12 +53,14 @@ const product = () => {
       ? import.meta.env.VITE_API_URL
       : import.meta.env.VITE_API_URL_LOCAL;
 
-  const { id } = useParams();
-  const productDetails = products.find((x) => x.id === id);
+      const [serverProducts, setServerProducts] = useState([]);
+
+  
 
   const [serverProductDetails, setServerProductDetails] = useState();
 
   useEffect(() => {
+    if (!productId) return;
     const fetchProductDetails = async () => {
       try {
         const response = await axios.get(
@@ -69,53 +74,67 @@ const product = () => {
       }
     };
     fetchProductDetails();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSelectedImageIdx(0);
+    setSelectedSize(null);
+    setSelectedColor(null);
+    setErrorMsg("");
+    setShowCartPopup(false);
+  }, [productId]);
+
+  
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get(`${api_url}/api/products`);
+        setServerProducts(response.data);
+        console.log("Fetched products:", response.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+    fetchProducts();
   }, []);
 
+  // location is now defined above
 
-    const [serverProducts, setServerProducts] = useState([]);
-    useEffect(() => {
-      const fetchProducts = async () => {
-        try {
-          const response = await axios.get(`${api_url}/api/products`);
-          setServerProducts(response.data);
-          console.log("Fetched products:", response.data);
-        } catch (error) {
-          console.error("Error fetching products:", error);
-        }
-      };
-      fetchProducts();
-    }, []);
-
-  const location = useLocation();
-
-  const productReviews = [
-   
-  ];
+  const productReviews = [];
 
   // Add to Cart handler
   // Add to Cart handler
   const [cartPopupMsg, setCartPopupMsg] = useState("Added to cart!");
   const handleAddToCart = () => {
     if (!serverProductDetails || !selectedSize || !selectedColor) {
-      setErrorMsg("Please select both a size and a color before adding to cart.");
+      setErrorMsg(
+        "Please select both a size and a color before adding to cart."
+      );
       setTimeout(() => setErrorMsg(""), 2500);
       return;
     }
     setErrorMsg("");
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    const existing = cart.find(item => item.id === serverProductDetails.id && item.size === selectedSize && item.color === selectedColor);
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const existing = cart.find(
+      (item) =>
+        item.id === serverProductDetails.id &&
+        item.size === selectedSize &&
+        item.color === selectedColor
+    );
     if (existing) {
       setCartPopupMsg("This item is already in your cart.");
     } else {
-      cart.push({ ...serverProductDetails, quantity: 1, size: selectedSize, color: selectedColor });
-      localStorage.setItem('cart', JSON.stringify(cart));
+      cart.push({
+        ...serverProductDetails,
+        quantity: 1,
+        size: selectedSize,
+        color: selectedColor,
+      });
+      localStorage.setItem("cart", JSON.stringify(cart));
       // Dispatch a custom event so Header updates live
-      window.dispatchEvent(new Event('cartUpdated'));
+      window.dispatchEvent(new Event("cartUpdated"));
       setCartPopupMsg("Added to cart!");
     }
     setShowCartPopup(true);
   };
-
 
   return (
     <>
@@ -125,38 +144,57 @@ const product = () => {
         <div className="w-full max-w-[1000px] mx-auto md:pt-20 pt-8 px-4 md:px-0">
           <div className="flex flex-col md:flex-row md:gap-y-10 md:gap-x-10 gap-y-5">
             <h1 className="block md:hidden mt-1 mb-0 text-3xl font-bold text-left">
-                {serverProductDetails ? (
-                  serverProductDetails.name
-                ) : (
-                  <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
-                )}
-              </h1>
+              {serverProductDetails ? (
+                serverProductDetails.name
+              ) : (
+                <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
+              )}
+            </h1>
             <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex flex-col md:flex-row items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0 relative">
               {/* Mobile: Product Name above image */}
-          
+
               {/* Product Image Gallery */}
               {serverProductDetails ? (
                 <div className="flex w-full h-full items-center justify-center relative">
                   {/* Thumbnails (left on desktop, top on mobile) */}
                   {/* Desktop: vertical left, Mobile: horizontal above */}
                   <div className="absolute md:static left-4 md:left-0 top-4 md:top-0 -translate-x-0 md:translate-x-0 flex md:flex-col flex-row md:mr-4 md:mb-0 mb-2 md:space-y-2 space-x-2 md:space-x-0 z-10">
-                    {serverProductDetails.images && serverProductDetails.images.slice(0, 4).map((img, idx) => (
-                      <button
-                        key={img}
-                        className={`w-14 h-14 md:w-24 md:h-24 rounded border-[1px] flex-shrink-0 overflow-hidden bg-white transition-all duration-200 ${selectedImageIdx === idx ? 'border-neutral-300' : 'border-gray-200'} hover:border-neutral-900`}
-                        style={{ outline: selectedImageIdx === idx ? '1px solid #222' : 'none' }}
-                        onClick={() => setSelectedImageIdx(idx)}
-                        tabIndex={0}
-                        aria-label={`Show image ${idx + 1}`}
-                      >
-                        <img src={img} alt={`Product thumbnail ${idx + 1}`} className="object-contain w-full h-full" />
-                      </button>
-                    ))}
+                    {serverProductDetails.images &&
+                      serverProductDetails.images
+                        .slice(0, 4)
+                        .map((img, idx) => (
+                          <button
+                            key={img}
+                            className={`w-14 h-14 md:w-24 md:h-24 rounded border-[1px] flex-shrink-0 overflow-hidden bg-white transition-all duration-200 ${
+                              selectedImageIdx === idx
+                                ? "border-neutral-300"
+                                : "border-gray-200"
+                            } hover:border-neutral-900`}
+                            style={{
+                              outline:
+                                selectedImageIdx === idx
+                                  ? "1px solid #222"
+                                  : "none",
+                            }}
+                            onClick={() => setSelectedImageIdx(idx)}
+                            tabIndex={0}
+                            aria-label={`Show image ${idx + 1}`}
+                          >
+                            <img
+                              src={img}
+                              alt={`Product thumbnail ${idx + 1}`}
+                              className="object-contain w-full h-full"
+                            />
+                          </button>
+                        ))}
                   </div>
                   {/* Main Image */}
                   <div className="flex-1 flex items-center mt-24 justify-center h-full">
                     <img
-                      src={serverProductDetails.images[selectedImageIdx] || serverProductDetails.images[0]}
+                      src={
+                        serverProductDetails.images[selectedImageIdx] ||
+                        serverProductDetails.images[0]
+                      }
                       alt="Product"
                       className="object-contain max-w-full max-h-full"
                     />
@@ -177,8 +215,9 @@ const product = () => {
                 )}
               </h1>
               <p className="mt-2 text-2xl font-light font-Raleway">
-                R {serverProductDetails ? (
-                   serverProductDetails.price
+                R{" "}
+                {serverProductDetails ? (
+                  serverProductDetails.price
                 ) : (
                   <span className="inline-block h-6 w-24 bg-gray-200 rounded animate-pulse"></span>
                 )}
@@ -195,59 +234,80 @@ const product = () => {
                 <div>
                   <span className="font-semibold">Size:</span>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {serverProductDetails ? (
-                      serverProductDetails.sizes.map((size) => (
-                        <button
-                          key={size}
-                          className={`px-4 py-1 transition border rounded hover:bg-neutral-200 focus:bg-neutral-300 ${selectedSize === size ? 'bg-neutral-900 text-white border-neutral-900' : 'border-gray-300'}`}
-                          type="button"
-                          onClick={() => setSelectedSize(size)}
-                        >
-                          {size}
-                        </button>
-                      ))
-                    ) : (
-                      Array(4).fill(0).map((_, i) => (
-                        <span key={i} className="inline-block h-8 w-12 bg-gray-200 rounded animate-pulse"></span>
-                      ))
-                    )}
+                    {serverProductDetails
+                      ? serverProductDetails.sizes.map((size) => (
+                          <button
+                            key={size}
+                            className={`px-4 py-1 transition border rounded hover:bg-neutral-200 focus:bg-neutral-300 ${
+                              selectedSize === size
+                                ? "bg-neutral-900 text-white border-neutral-900"
+                                : "border-gray-300"
+                            }`}
+                            type="button"
+                            onClick={() => setSelectedSize(size)}
+                          >
+                            {size}
+                          </button>
+                        ))
+                      : Array(4)
+                          .fill(0)
+                          .map((_, i) => (
+                            <span
+                              key={i}
+                              className="inline-block h-8 w-12 bg-gray-200 rounded animate-pulse"
+                            ></span>
+                          ))}
                   </div>
                 </div>
                 <div className="mt-4">
                   <span className="font-semibold">Color:</span>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {serverProductDetails ? (
-                      serverProductDetails.colors.map((c) => (
-                        <button
-                          key={c.name}
-                          className={`w-8 h-8 rounded-full border-2 transition ${selectedColor === c.name ? 'ring-2 ring-neutral-900 border-neutral-900' : (c.border ? 'border-gray-300' : 'border-transparent')} hover:ring-2 ring-neutral-300`}
-                          style={{ backgroundColor: c.color }}
-                          type="button"
-                          aria-label={c.name}
-                          onClick={() => setSelectedColor(c.name)}
-                        />
-                      ))
-                    ) : (
-                      Array(4).fill(0).map((_, i) => (
-                        <span key={i} className="inline-block w-8 h-8 rounded-full bg-gray-200 animate-pulse"></span>
-                      ))
-                    )}
+                    {serverProductDetails
+                      ? serverProductDetails.colors.map((c) => (
+                          <button
+                            key={c.name}
+                            className={`w-8 h-8 rounded-full border-2 transition ${
+                              selectedColor === c.name
+                                ? "ring-2 ring-neutral-900 border-neutral-900"
+                                : c.border
+                                ? "border-gray-300"
+                                : "border-transparent"
+                            } hover:ring-2 ring-neutral-300`}
+                            style={{ backgroundColor: c.color }}
+                            type="button"
+                            aria-label={c.name}
+                            onClick={() => setSelectedColor(c.name)}
+                          />
+                        ))
+                      : Array(4)
+                          .fill(0)
+                          .map((_, i) => (
+                            <span
+                              key={i}
+                              className="inline-block w-8 h-8 rounded-full bg-gray-200 animate-pulse"
+                            ></span>
+                          ))}
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-col gap-4 mt-8 sm:flex-row relative">
-                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide text-white transition duration-300 cursor-pointer bg-neutral-900 hover:bg-gray-900"
+                <button
+                  className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide text-white transition duration-300 cursor-pointer bg-neutral-900 hover:bg-gray-900"
                   onClick={handleAddToCart}
                   disabled={!serverProductDetails}
                 >
                   <MdOutlineShoppingCart />
                   Add to Cart
                 </button>
-               
+
                 {/* Error Box */}
                 <div
-                  className={`absolute left-0 right-0 mt-2 transition-all duration-500 z-10 ${errorMsg ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 pointer-events-none'}`}
+                  className={`absolute left-0 right-0 mt-2 transition-all duration-500 z-10 ${
+                    errorMsg
+                      ? "translate-y-0 opacity-100"
+                      : "translate-y-4 opacity-0 pointer-events-none"
+                  }`}
                 >
                   <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded shadow text-center">
                     {errorMsg}
@@ -267,10 +327,14 @@ const product = () => {
                       <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
                         <FaCheckCircle className="w-10 h-10 text-green-600" />
                       </div>
-                      <p className="text-lg font-semibold text-green-700 mb-2">{cartPopupMsg}</p>
+                      <p className="text-lg font-semibold text-green-700 mb-2">
+                        {cartPopupMsg}
+                      </p>
                       <button
                         className="mt-2 px-4 py-2 bg-neutral-900 text-white rounded hover:bg-orange-600 transition"
-                        onClick={() => { window.location.href = '/cart'; }}
+                        onClick={() => {
+                          window.location.href = "/cart";
+                        }}
                       >
                         Go to Cart
                       </button>
@@ -342,71 +406,89 @@ const product = () => {
           <div className="border-t-[1px] border-gray-300 mt-10 pt-6">
             <h2 className="mt-6 text-xl font-bold">Product Details</h2>
 
-            <p className="mt-4 text-gray-700">
-              The Redeemed Bucket Hat combines style and comfort, making it an
-              essential accessory for any wardrobe. Designed for versatility, it
-              offers protection from the sun while complementing a wide range of
-              outfits.
-            </p>
-            <ul className="mt-4 ml-6 space-y-2 text-gray-700 list-disc">
-              <li>Breathable and lightweight design</li>
-              <li>Unisex fit, suitable for all ages</li>
-              <li>Available in multiple colors and sizes</li>
-              <li>Easy to clean and maintain</li>
-              <li>Perfect for outdoor activities and casual wear</li>
-            </ul>
-            <div className="mt-10 border-t-[1px] border-gray-300 pt-10">
-              <h3 className="text-xl font-semibold mb-4">Product Reviews:</h3>
-              <div className="p-6 mb-6 rounded-lg bg-gray-50 text-center text-gray-500 text-base">
-                Product reviews not available
-              </div>
+            <div className="mt-4 text-gray-700 min-h-[80px]">
+              {serverProductDetails ? (
+                serverProductDetails.long_description ? (
+                  <ReactMarkdown >{serverProductDetails.long_description.replace(/\\n/g, '\n')}</ReactMarkdown>
+                ) : (
+                  <span className="text-gray-400">No description available.</span>
+                )
+              ) : (
+                <>
+                  <div className="block h-4 w-2/3 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div className="block h-4 w-1/2 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div className="block h-4 w-3/4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div className="block h-4 w-1/3 bg-gray-200 rounded animate-pulse mb-2"></div>
+                </>
+              )}
             </div>
-
-          
           </div>
 
           <div className="mt-14">
             <h3 className="mb-2 text-xl font-semibold">You might also like:</h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-4 gap-x-2 w-full md:w-[85%]">
-              {serverProducts.map((product, index) => (
-                <div
-                  key={product.id}
-                  className={`relative p-1 rounded-md ${
-                    index > 1 ? "hidden sm:block" : ""
-                  }`}
-                >
-                  <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
-                    <CiHeart className="text-lg" />
+              {serverProducts && serverProducts.length > 0 ? (
+                // Shuffle and pick 4 random products (excluding the current one)
+                [...serverProducts]
+                  .filter(p => p._id !== productId)
+                  .sort(() => Math.random() - 0.5)
+                  .slice(0, 4)
+                  .map((product, index) => (
+                    <div
+                      key={product.id}
+                      className={`relative p-1 rounded-md ${index > 1 ? "hidden sm:block" : ""}`}
+                    >
+                      <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
+                        <CiHeart className="text-lg" />
+                      </div>
+
+                      <Link
+                        to={`/product/${product.slug}`}
+                        state={{ productId: product._id }}
+                        className="block"
+                        onClick={() => setServerProductDetails(undefined)}
+                      >
+                        <div
+                          className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md"
+                          onClick={() => setServerProductDetails(undefined)}
+                        >
+                          <img
+                            src={product.images[0]}
+                            alt={product.name}
+                            className="object-contain w-full h-40 rounded-md"
+                          />
+                        </div>
+                        <h3 className="mb-1 text-base font-semibold text-balance line-clamp-2 font-Raleway text-neutral-800">
+                          {product.name}
+                        </h3>
+                        <p className="mb-2 text-sm font-normal font-Raleway">
+                          R {product.price}
+                        </p>
+                        <div className="flex items-center text-sm">
+                          <Stars rating={product.rating.average} />{" "}
+                        </div>
+                      </Link>
+                    </div>
+                  ))
+              ) : (
+                // Loading skeletons
+                Array(4).fill(0).map((_, i) => (
+                  <div key={i} className={`relative p-1 rounded-md ${i > 1 ? "hidden sm:block" : ""}`}>
+                    <div className="absolute z-10 p-2 bg-white border rounded-full top-4 right-4 border-neutral-300">
+                      <span className="inline-block w-6 h-6 bg-gray-200 rounded-full animate-pulse"></span>
+                    </div>
+                    <div className="px-3 py-10 mb-4 rounded-md bg-gray-100">
+                      <div className="w-full h-40 bg-gray-200 rounded-md animate-pulse"></div>
+                    </div>
+                    <div className="mb-1 h-5 w-3/4 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="mb-2 h-4 w-1/2 bg-gray-200 rounded animate-pulse"></div>
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
                   </div>
-
-                  <div className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md">
-                    <img
-                      src={product.images[0]}
-                      alt={product.name}
-                      className="object-contain w-full h-40 rounded-md"
-                    />
-                  </div>
-
-                  <h3 className="mb-1 text-base font-semibold text-balance line-clamp-2 font-Raleway text-neutral-800">
-                    {product.name}
-                  </h3>
-
-                  <p className="mb-2 text-sm font-normal font-Raleway">
-                    {product.price}
-                  </p>
-
-                  <div className="flex items-center text-sm">
-                    <Stars rating={product.rating.average} />{" "}
-                  </div>
-
-                  <div className="mt-2 w-[90%] mx-auto">
-                    <button className="bg-white text-sm text-neutral-900 hover:text-white px-2 py-1 rounded hover:bg-gray-900 transition duration-300 w-full border-[1px] border-neutral-900 flex items-center justify-center gap-2">
-                      Add to Cart
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>

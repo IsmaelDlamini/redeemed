@@ -75,7 +75,7 @@ const Header = () => {
               <span className="text-orange-500">
                 <FaFire />
               </span>
-              Flash sale, limited time only 50% off
+              Redeemed empire store. 
             </p>
             <p className="items-center hidden gap-2 text-lg md:flex md:text-xl">
               <RiInstagramFill />
@@ -89,7 +89,7 @@ const Header = () => {
         <div className="mx-auto w-full max-w-[1100px] flex flex-col md:flex-row items-center justify-between py-5 md:mt-4 md:pb-6 bg-white gap-4 px-4 md:px-0 relative min-h-[72px] md:min-h-0">
           <div className="flex items-center justify-between w-full gap-x-4 md:w-auto md:justify-start">
             <Link to={"/"}>
-              <img src={site_logo} alt="site logo" className="w-40 md:w-52 transition-all duration-200" />
+              <img src={site_logo} alt="site logo" className="w-40 md:w-40 transition-all duration-200" />
             </Link>
             {/* Desktop nav */}
             <div className="items-center hidden gap-2 text-sm font-Outfit md:gap-4 md:text-base md:flex">

@@ -138,7 +138,7 @@ const Home = () => {
             {categories.map((cat, idx) => (
               <div
                 key={cat.name}
-                className="bg-neutral-200 h-[30rem] flex items-center justify-center relative"
+                className="bg-neutral-200 md:h-[30rem] h-[15rem] flex items-center justify-center relative"
               >
                 <img
                   src={`${cat.image}`}

@@ -13,6 +13,7 @@ import Footer from "../components/Footer";
 import { CiHeart } from "react-icons/ci";
 import Stars from "../components/Stars";
 import { useState } from "react";
+import { FaCheckCircle } from "../components/FaCheckCircle";
 import products from "../data/products.jsx";
 import { useParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -31,6 +32,7 @@ const product = () => {
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [showCartPopup, setShowCartPopup] = useState(false);
   // State for product image gallery
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
@@ -69,41 +71,30 @@ const product = () => {
     fetchProductDetails();
   }, []);
 
+
+    const [serverProducts, setServerProducts] = useState([]);
+    useEffect(() => {
+      const fetchProducts = async () => {
+        try {
+          const response = await axios.get(`${api_url}/api/products`);
+          setServerProducts(response.data);
+          console.log("Fetched products:", response.data);
+        } catch (error) {
+          console.error("Error fetching products:", error);
+        }
+      };
+      fetchProducts();
+    }, []);
+
   const location = useLocation();
 
   const productReviews = [
-    {
-      id: 1,
-      name: "Thabo M.",
-      rating: 5,
-      comment:
-        "Great quality hat! Fits perfectly and looks awesome. Highly recommend.",
-      date: "2024-05-10",
-    },
-    {
-      id: 2,
-      name: "Lerato S.",
-      rating: 4,
-      comment: "Very comfortable and stylish. Would buy again.",
-      date: "2024-05-08",
-    },
-    {
-      id: 3,
-      name: "Sipho K.",
-      rating: 5,
-      comment: "Love the material and the fit. Fast delivery too!",
-      date: "2024-05-05",
-    },
-    {
-      id: 4,
-      name: "Nomsa D.",
-      rating: 4,
-      comment: "Nice hat, but wish there were more color options.",
-      date: "2024-05-02",
-    },
+   
   ];
 
   // Add to Cart handler
+  // Add to Cart handler
+  const [cartPopupMsg, setCartPopupMsg] = useState("Added to cart!");
   const handleAddToCart = () => {
     if (!serverProductDetails || !selectedSize || !selectedColor) {
       setErrorMsg("Please select both a size and a color before adding to cart.");
@@ -114,14 +105,15 @@ const product = () => {
     const cart = JSON.parse(localStorage.getItem('cart')) || [];
     const existing = cart.find(item => item.id === serverProductDetails.id && item.size === selectedSize && item.color === selectedColor);
     if (existing) {
-      existing.quantity += 1;
+      setCartPopupMsg("This item is already in your cart.");
     } else {
       cart.push({ ...serverProductDetails, quantity: 1, size: selectedSize, color: selectedColor });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      // Dispatch a custom event so Header updates live
+      window.dispatchEvent(new Event('cartUpdated'));
+      setCartPopupMsg("Added to cart!");
     }
-    localStorage.setItem('cart', JSON.stringify(cart));
-    // Dispatch a custom event so Header updates live
-    window.dispatchEvent(new Event('cartUpdated'));
-    alert('Added to cart!');
+    setShowCartPopup(true);
   };
 
 
@@ -252,23 +244,7 @@ const product = () => {
                   <MdOutlineShoppingCart />
                   Add to Cart
                 </button>
-                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide transition duration-300 bg-white border border-neutral-900 text-neutral-900 hover:bg-orange-100">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    className="w-5 h-5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21.364l-7.682-7.682a4.5 4.5 0 010-6.364z"
-                    />
-                  </svg>
-                  Add to Favourites
-                </button>
+               
                 {/* Error Box */}
                 <div
                   className={`absolute left-0 right-0 mt-2 transition-all duration-500 z-10 ${errorMsg ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 pointer-events-none'}`}
@@ -277,6 +253,30 @@ const product = () => {
                     {errorMsg}
                   </div>
                 </div>
+                {/* Cart Added Popup */}
+                {showCartPopup && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-40">
+                    <div className="bg-white rounded-lg shadow-lg p-8 max-w-xs w-full flex flex-col items-center relative animate-fade-in">
+                      <button
+                        className="absolute top-2 right-2 text-2xl text-gray-400 hover:text-gray-700 focus:outline-none"
+                        onClick={() => setShowCartPopup(false)}
+                        aria-label="Close popup"
+                      >
+                        &times;
+                      </button>
+                      <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+                        <FaCheckCircle className="w-10 h-10 text-green-600" />
+                      </div>
+                      <p className="text-lg font-semibold text-green-700 mb-2">{cartPopupMsg}</p>
+                      <button
+                        className="mt-2 px-4 py-2 bg-neutral-900 text-white rounded hover:bg-orange-600 transition"
+                        onClick={() => { window.location.href = '/cart'; }}
+                      >
+                        Go to Cart
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Interesting: Social Proof */}
@@ -355,148 +355,10 @@ const product = () => {
               <li>Easy to clean and maintain</li>
               <li>Perfect for outdoor activities and casual wear</li>
             </ul>
-
             <div className="mt-10 border-t-[1px] border-gray-300 pt-10">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold">Product Reviews:</h3>
-                <button
-                  onClick={() => setShowReviewForm(!showReviewForm)}
-                  className="px-4 py-2 text-white transition duration-300 rounded cursor-pointer bg-neutral-900 hover:bg-neutral-700"
-                >
-                  Write a Review
-                </button>
-              </div>
-
-              {showReviewForm && (
-                <form
-                  onSubmit={handleSubmitReview}
-                  className="p-6 mb-6 rounded-lg bg-gray-50"
-                >
-                  <div className="space-y-4">
-                    <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        value={newReview.name}
-                        onChange={(e) =>
-                          setNewReview({ ...newReview, name: e.target.value })
-                        }
-                        className="mt-1 block w-full border-gray-400 rounded-md border-[1px]  p-2"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="rating"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Rating
-                      </label>
-                      <select
-                        id="rating"
-                        value={newReview.rating}
-                        onChange={(e) =>
-                          setNewReview({
-                            ...newReview,
-                            rating: Number(e.target.value),
-                          })
-                        }
-                        className="mt-1 block w-full border-gray-400 rounded-md border-[1px] p-2"
-                      >
-                        {[5, 4, 3, 2, 1].map((num) => (
-                          <option key={num} value={num}>
-                            {num} Stars
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="comment"
-                        className="block text-sm font-medium text-gray-700"
-                      >
-                        Review
-                      </label>
-                      <textarea
-                        id="comment"
-                        value={newReview.comment}
-                        onChange={(e) =>
-                          setNewReview({
-                            ...newReview,
-                            comment: e.target.value,
-                          })
-                        }
-                        rows={4}
-                        className="mt-1 block w-full border-gray-400 rounded-md border-[1px] p-2"
-                        required
-                      ></textarea>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="submit"
-                        className="px-4 py-2 text-white transition duration-300 rounded bg-neutral-900 hover:bg-orange-600"
-                      >
-                        Submit Review
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowReviewForm(false)}
-                        className="px-4 py-2 text-gray-700 transition duration-300 bg-gray-300 rounded hover:bg-gray-400"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              )}
-
-              <div className="space-y-6">
-                {productReviews.map((review, index) => (
-                  <div
-                    key={review.id}
-                    className={`${
-                      index === currentReview ? "block" : "hidden"
-                    } bg-gray-50 p-4 rounded-lg`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold">{review.name}</h4>
-                      <span className="text-sm text-gray-500">
-                        {review.date}
-                      </span>
-                    </div>
-                    <div className="flex items-center mt-1">
-                      {[...Array(review.rating)].map((_, i) => (
-                        <svg
-                          key={i}
-                          className="w-4 h-4 text-yellow-500 fill-current"
-                          viewBox="0 0 20 20"
-                        >
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <p className="mt-2 text-gray-700">{review.comment}</p>
-                  </div>
-                ))}
-                <div className="flex justify-center gap-2 mt-4">
-                  {productReviews.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentReview(index)}
-                      className={`w-2 h-2 rounded-full ${
-                        currentReview === index
-                          ? "bg-orange-500"
-                          : "bg-gray-300"
-                      }`}
-                    />
-                  ))}
-                </div>
+              <h3 className="text-xl font-semibold mb-4">Product Reviews:</h3>
+              <div className="p-6 mb-6 rounded-lg bg-gray-50 text-center text-gray-500 text-base">
+                Product reviews not available
               </div>
             </div>
 
@@ -507,7 +369,7 @@ const product = () => {
             <h3 className="mb-2 text-xl font-semibold">You might also like:</h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-y-4 gap-x-2 w-full md:w-[85%]">
-              {products.map((product, index) => (
+              {serverProducts.map((product, index) => (
                 <div
                   key={product.id}
                   className={`relative p-1 rounded-md ${

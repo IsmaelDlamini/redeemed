@@ -28,8 +28,9 @@ const Cart = () => {
     );
   };
 
-  const removeItem = (id) => {
-    setCartItems(cartItems.filter((item) => item.id !== id));
+  // Remove item by id, size, and color (so only the exact variant is removed)
+  const removeItem = (id, size, color) => {
+    setCartItems(cartItems.filter((item) => !(item.id === id && item.size === size && item.color === color)));
   };
 
   const subtotal = cartItems.reduce(
@@ -127,7 +128,7 @@ const Cart = () => {
                         R{(item.price * item.quantity).toFixed(2)}
                       </div>
                       <button
-                        onClick={() => removeItem(item.id)}
+                        onClick={() => removeItem(item.id, item.size, item.color)}
                         className="ml-2 text-gray-400 hover:text-neutral-400"
                         title="Remove"
                       >

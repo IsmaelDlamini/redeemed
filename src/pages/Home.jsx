@@ -202,7 +202,7 @@ const Home = () => {
                         </div>
                       </div>
                     ))
-                : serverProducts.map((product) => (
+                : serverProducts.slice(0, 4).map((product) => (
                     <Link
                       to={`/product/${product.slug}`}
                       key={product._id}

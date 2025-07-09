@@ -109,8 +109,8 @@ const Home = () => {
             className="object-cover w-full h-full md:hidden"
           />
 
-          <div className="absolute w-full h-full top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center text-white md:[background-image:linear-gradient(to_right,rgba(0,0,0,0.98)_0%,rgba(0,0,0,0.9)_50%,rgba(0,0,0,0.5)_100%)] [background-image:linear-gradient(to_right,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.85)_50%,rgba(0,0,0,0.85)_100%)] p-4">
-            <div className="w-full max-w-[1100px] mx-auto h-full gap-y-4 flex flex-col justify-center items-start px-2 md:px-0">
+          <div className="absolute w-full h-full top-1/2 left-0 transform  -translate-y-1/2 text-center text-white md:[background-image:linear-gradient(to_right,rgba(0,0,0,0.98)_0%,rgba(0,0,0,0.9)_50%,rgba(0,0,0,0.5)_100%)] [background-image:linear-gradient(to_right,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.85)_50%,rgba(0,0,0,0.85)_100%)] p-4">
+            <div className="w-full md:max-w-[1100px] mx-auto h-full gap-y-4 flex flex-col justify-center items-start px-2 md:px-0">
               <h2 className="mb-2 text-3xl font-thin leading-tight text-left md:text-6xl font-PlusJakarta">
                 Wear Your <br />
                 Confidence

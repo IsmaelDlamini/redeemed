@@ -6,21 +6,49 @@ import { RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook } from "react-icons/fa";
 import { CiSearch } from "react-icons/ci";
 import heroSection from "../assets/Group_3.jpg";
-import categoryLadies from "../assets/category_ladies.jpg";
-import categoryMen from "../assets/category_men.jpg";
-import categoryCaps from "../assets/category_caps.jpg";
+
 import { GoArrowUpRight } from "react-icons/go";
 import Stars from "../components/Stars";
 import { CiHeart } from "react-icons/ci";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+
 import products from "../data/products"; // Assuming you have a products data file
 import { Link } from "react-router-dom";
 import mobile_hero from "../assets/mobile_hero.jpg"; // Assuming you have a mobile hero image
+import categoryLadies from "../assets/category_ladies.jpg";
+import categoryMen from "../assets/category_men.jpg";
+import categoryCaps from "../assets/category_caps.jpg";
 import axios from "axios";
 import { useEffect, useState } from "react";
 
 const Home = () => {
+  const api_url =
+    import.meta.env.VITE_ENVIRONMENT == "PRODUCTION"
+      ? import.meta.env.VITE_API_URL
+      : import.meta.env.VITE_API_URL_LOCAL;
+
+  const categories = [
+    {
+      name: "Ladies’s Fashion",
+      description: "Explore our latest collection of ladies' fashion.",
+      image: categoryLadies,
+      link: "/products?category=ladies",
+    },
+    {
+      name: "Men’s Fashion",
+      description: "Discover our exclusive collection of Men's Fashion.",
+      image: categoryMen,
+      link: "/products?category=men",
+    },
+    {
+      name: "Caps & Accessories",
+      description: "Explore our stylish collection of caps and accessories.",
+      image: categoryCaps,
+      link: "/products?category=caps",
+    },
+  ];
+
   const features = [
     {
       title: "Country wide Shipping",
@@ -53,7 +81,7 @@ const Home = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/products");
+        const response = await axios.get(`${api_url}/api/products`);
         setServerProducts(response.data);
         console.log("Fetched products:", response.data);
       } catch (error) {
@@ -107,86 +135,37 @@ const Home = () => {
           </h2>
 
           <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 ">
-            <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative">
-              <img
-                src={categoryLadies}
-                alt="Banner"
-                className="object-cover w-full h-full"
-              />
-
-              <div className="absolute top-0 bottom-0 left-0 right-0 w-full h-full p-4 bg-gradient-to-t from-neutral-950 to-transparent ">
-                <div className="absolute flex flex-col w-full space-y-3 text-left text-white h-fit bottom-5 left-5">
-                  <p className="text-xl font-medium font-PlusJakarta">
-                    Ladies’s Fashion
-                  </p>
-
-                  <p className="text-sm font-PlusJakarta font-thin  w-[90%]">
-                    Explore our latest collection of ladies' fashion.
-                  </p>
-
-                  <p className="flex items-center mt-1 text-sm font-thin underline transition duration-300 cursor-pointer font-PlusJakarta w-fit hover:text-neutral-500 underline-offset-2">
-                    SHOP NOW{" "}
-                    <span>
-                      <GoArrowUpRight className="text-base" />
-                    </span>
-                  </p>
+            {categories.map((cat, idx) => (
+              <div
+                key={cat.name}
+                className="bg-neutral-200 h-[30rem] flex items-center justify-center relative"
+              >
+                <img
+                  src={`${cat.image}`}
+                  alt={cat.name}
+                  className="object-cover w-full h-full"
+                />
+                <div className="absolute top-0 bottom-0 left-0 right-0 w-full h-full p-4 bg-gradient-to-t from-neutral-950 to-transparent ">
+                  <div className="absolute flex flex-col w-full space-y-3 text-left text-white h-fit bottom-5 left-5">
+                    <p className="text-xl font-medium font-PlusJakarta">
+                      {cat.name}
+                    </p>
+                    <p className="text-sm font-PlusJakarta font-thin w-[90%]">
+                      {cat.description}
+                    </p>
+                    <a
+                      href={cat.link}
+                      className="flex items-center mt-1 text-sm font-thin underline transition duration-300 cursor-pointer font-PlusJakarta w-fit hover:text-neutral-500 underline-offset-2"
+                    >
+                      SHOP NOW{" "}
+                      <span>
+                        <GoArrowUpRight className="text-base" />
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative ">
-              <img
-                src={categoryMen}
-                alt="Banner"
-                className="object-cover w-full h-full"
-              />
-
-              <div className="absolute top-0 bottom-0 left-0 right-0 w-full h-full p-4 bg-gradient-to-t from-neutral-950 to-transparent ">
-                <div className="absolute flex flex-col w-full space-y-3 text-left text-white h-fit bottom-5 left-5">
-                  <p className="text-xl font-medium font-PlusJakarta">
-                    Men’s Fashion
-                  </p>
-
-                  <p className="text-sm font-PlusJakarta font-thin w-[90%]">
-                    Discover our exclusive collection of Men's Fashion.
-                  </p>
-
-                  <p className="flex items-center mt-1 text-sm font-thin underline transition duration-300 cursor-pointer font-PlusJakarta w-fit hover:text-neutral-500 underline-offset-2">
-                    SHOP NOW{" "}
-                    <span>
-                      <GoArrowUpRight className="text-base" />
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-neutral-200 h-[30rem] flex items-center justify-center relative">
-              <img
-                src={categoryCaps}
-                alt="Banner"
-                className="object-cover w-full h-full"
-              />
-
-              <div className="absolute top-0 bottom-0 left-0 right-0 w-full h-full p-4 bg-gradient-to-t from-neutral-950 to-transparent ">
-                <div className="absolute flex flex-col w-full space-y-3 text-left text-white h-fit bottom-5 left-5">
-                  <p className="text-xl font-medium font-PlusJakarta">
-                    Caps & Accessories
-                  </p>
-
-                  <p className="text-sm font-PlusJakarta font-thin w-[90%]">
-                    Explore our stylish collection of caps and accessories.
-                  </p>
-
-                  <p className="flex items-center mt-1 text-sm font-thin underline transition duration-300 cursor-pointer font-PlusJakarta w-fit hover:text-neutral-500 underline-offset-2">
-                    SHOP NOW{" "}
-                    <span>
-                      <GoArrowUpRight className="text-base" />
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -205,43 +184,58 @@ const Home = () => {
             </p>
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {serverProducts.map((product) => (
-                <Link to={`/product/${product.slug}`} key={product._id}
-                
-                state={{ productId: product._id }}
-                >
-                  <div
-                    className="relative p-1 rounded-xl"
-                    onClick={() => {window.scrollTo(0, 0)
-                      
-                    }}
-                  >
-                    <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
-                      <CiHeart className="text-xl" />
-                    </div>
-
-                    <div className="px-3 py-10 mb-4 transition-shadow duration-300 cursor-pointer bg-neutral-100 rounded-xl hover:shadow-md">
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="object-contain w-full h-40 md:h-52 rounded-xl"
-                      />
-                    </div>
-
-                    <h3 className="mb-1 text-base font-semibold text-balance line-clamp-2 font-Raleway text-neutral-800">
-                      {product.name}
-                    </h3>
-
-                    <p className="mb-2 text-sm font-normal font-Raleway">
-                      R{product.price}
-                    </p>
-
-                    <div className="flex items-center text-sm">
-                      <Stars rating={product.rating.average} />
-                    </div>
-                  </div>
-                </Link>
-              ))}
+              {serverProducts.length === 0
+                ? Array(4)
+                    .fill(0)
+                    .map((_, i) => (
+                      <div
+                        key={i}
+                        className="relative p-1 rounded-xl animate-pulse bg-neutral-100"
+                      >
+                        <div className="px-3 py-4 mb-1 rounded-xl">
+                          <div className="w-full h-40 md:h-52 bg-gray-200 rounded-xl"></div>
+                        </div>
+                        <div className="pb-4 pl-3">
+                          <div className="mb-1 h-5 w-3/4 bg-gray-200 rounded"></div>
+                          <div className="mb-2 h-4 w-1/2 bg-gray-200 rounded"></div>
+                          <div className="flex items-center h-4 w-1/3 bg-gray-200 rounded"></div>
+                        </div>
+                      </div>
+                    ))
+                : serverProducts.map((product) => (
+                    <Link
+                      to={`/product/${product.slug}`}
+                      key={product._id}
+                      state={{ productId: product._id }}
+                    >
+                      <div
+                        className="relative p-1 rounded-xl"
+                        onClick={() => {
+                          window.scrollTo(0, 0);
+                        }}
+                      >
+                        <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
+                          <CiHeart className="text-xl" />
+                        </div>
+                        <div className="px-3 py-10 mb-4 transition-shadow duration-300 cursor-pointer bg-neutral-100 rounded-xl hover:shadow-md">
+                          <img
+                            src={product.images[0]}
+                            alt={product.name}
+                            className="object-contain w-full h-40 md:h-52 rounded-xl"
+                          />
+                        </div>
+                        <h3 className="mb-1 text-base font-semibold text-balance line-clamp-2 font-Raleway text-neutral-800">
+                          {product.name}
+                        </h3>
+                        <p className="mb-2 text-sm font-normal font-Raleway">
+                          R{product.price}
+                        </p>
+                        <div className="flex items-center text-sm">
+                          <Stars rating={product.rating.average} />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
             </div>
           </div>
 

@@ -28,6 +28,11 @@ const product = () => {
     rating: 5,
     comment: "",
   });
+  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  // State for product image gallery
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
   const productId = useLocation().state?.productId;
 
@@ -38,6 +43,10 @@ const product = () => {
     setShowReviewForm(false);
     setNewReview({ name: "", rating: 5, comment: "" });
   };
+  const api_url =
+    import.meta.env.VITE_ENVIRONMENT == "PRODUCTION"
+      ? import.meta.env.VITE_API_URL
+      : import.meta.env.VITE_API_URL_LOCAL;
 
   const { id } = useParams();
   const productDetails = products.find((x) => x.id === id);
@@ -48,7 +57,7 @@ const product = () => {
     const fetchProductDetails = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/products/${productId}`
+          `${api_url}/api/products/${productId}`
         );
         setServerProductDetails(response.data);
         console.log("Fetched product details:", response.data);
@@ -94,43 +103,97 @@ const product = () => {
     },
   ];
 
+  // Add to Cart handler
+  const handleAddToCart = () => {
+    if (!serverProductDetails || !selectedSize || !selectedColor) {
+      setErrorMsg("Please select both a size and a color before adding to cart.");
+      setTimeout(() => setErrorMsg(""), 2500);
+      return;
+    }
+    setErrorMsg("");
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const existing = cart.find(item => item.id === serverProductDetails.id && item.size === selectedSize && item.color === selectedColor);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({ ...serverProductDetails, quantity: 1, size: selectedSize, color: selectedColor });
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    // Dispatch a custom event so Header updates live
+    window.dispatchEvent(new Event('cartUpdated'));
+    alert('Added to cart!');
+  };
+
+
   return (
     <>
       <Header />
 
       <div className="w-full bg-white">
-        <div className="w-full max-w-[1000px] mx-auto pt-20 px-2 md:px-0">
-          <div className="flex flex-col md:flex-row gap-y-10 gap-x-10">
-            <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0">
-              {serverProductDetails ? (
-                <img
-                  src={serverProductDetails.images[0]}
-                  alt="Product"
-                  className="object-contain max-w-full max-h-full"
-                />
-              ) : (
-                <div className="loader"></div>
-              )}
-            </div>
-
-            <div className="w-full md:w-auto">
-              <h1 className="mt-4 text-2xl font-bold md:text-4xl">
+        <div className="w-full max-w-[1000px] mx-auto md:pt-20 pt-8 px-4 md:px-0">
+          <div className="flex flex-col md:flex-row md:gap-y-10 md:gap-x-10 gap-y-5">
+            <h1 className="block md:hidden mt-1 mb-0 text-3xl font-bold text-left">
                 {serverProductDetails ? (
                   serverProductDetails.name
                 ) : (
                   <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
                 )}
               </h1>
-              <p className="mt-2 text-lg font-semibold font-Raleway">
+            <div className="w-full md:w-[480px] h-[320px] md:h-[480px] flex flex-col md:flex-row items-center justify-center rounded-lg border border-gray-200 mx-auto md:mx-0 relative">
+              {/* Mobile: Product Name above image */}
+          
+              {/* Product Image Gallery */}
+              {serverProductDetails ? (
+                <div className="flex w-full h-full items-center justify-center relative">
+                  {/* Thumbnails (left on desktop, top on mobile) */}
+                  {/* Desktop: vertical left, Mobile: horizontal above */}
+                  <div className="absolute md:static left-4 md:left-0 top-4 md:top-0 -translate-x-0 md:translate-x-0 flex md:flex-col flex-row md:mr-4 md:mb-0 mb-2 md:space-y-2 space-x-2 md:space-x-0 z-10">
+                    {serverProductDetails.images && serverProductDetails.images.slice(0, 4).map((img, idx) => (
+                      <button
+                        key={img}
+                        className={`w-14 h-14 md:w-24 md:h-24 rounded border-[1px] flex-shrink-0 overflow-hidden bg-white transition-all duration-200 ${selectedImageIdx === idx ? 'border-neutral-300' : 'border-gray-200'} hover:border-neutral-900`}
+                        style={{ outline: selectedImageIdx === idx ? '1px solid #222' : 'none' }}
+                        onClick={() => setSelectedImageIdx(idx)}
+                        tabIndex={0}
+                        aria-label={`Show image ${idx + 1}`}
+                      >
+                        <img src={img} alt={`Product thumbnail ${idx + 1}`} className="object-contain w-full h-full" />
+                      </button>
+                    ))}
+                  </div>
+                  {/* Main Image */}
+                  <div className="flex-1 flex items-center mt-24 justify-center h-full">
+                    <img
+                      src={serverProductDetails.images[selectedImageIdx] || serverProductDetails.images[0]}
+                      alt="Product"
+                      className="object-contain max-w-full max-h-full"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="loader"></div>
+              )}
+            </div>
+
+            {/* Desktop: Product Name in normal position */}
+            <div className="w-full md:w-auto">
+              <h1 className="hidden md:block mt-4 text-4xl font-bold md:text-5xl">
+                {serverProductDetails ? (
+                  serverProductDetails.name
+                ) : (
+                  <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
+                )}
+              </h1>
+              <p className="mt-2 text-2xl font-light font-Raleway">
                 R {serverProductDetails ? (
-                  serverProductDetails.price
+                   serverProductDetails.price
                 ) : (
                   <span className="inline-block h-6 w-24 bg-gray-200 rounded animate-pulse"></span>
                 )}
               </p>
               <p className="text-sm text-gray-600 mt-2 w-full md:w-[80%]">
                 {serverProductDetails ? (
-                  serverProductDetails.description
+                  serverProductDetails.short_description
                 ) : (
                   <span className="block h-4 w-full bg-gray-200 rounded animate-pulse mb-1"></span>
                 )}
@@ -144,8 +207,9 @@ const product = () => {
                       serverProductDetails.sizes.map((size) => (
                         <button
                           key={size}
-                          className="px-4 py-1 transition border border-gray-300 rounded hover:bg-orange-100 focus:bg-orange-200"
+                          className={`px-4 py-1 transition border rounded hover:bg-neutral-200 focus:bg-neutral-300 ${selectedSize === size ? 'bg-neutral-900 text-white border-neutral-900' : 'border-gray-300'}`}
                           type="button"
+                          onClick={() => setSelectedSize(size)}
                         >
                           {size}
                         </button>
@@ -164,10 +228,11 @@ const product = () => {
                       serverProductDetails.colors.map((c) => (
                         <button
                           key={c.name}
-                          className={`w-8 h-8 rounded-full border-2 ${c.border ? "border-gray-300" : "border-transparent"} hover:ring-2 ring-orange-300 transition`}
+                          className={`w-8 h-8 rounded-full border-2 transition ${selectedColor === c.name ? 'ring-2 ring-neutral-900 border-neutral-900' : (c.border ? 'border-gray-300' : 'border-transparent')} hover:ring-2 ring-neutral-300`}
                           style={{ backgroundColor: c.color }}
                           type="button"
                           aria-label={c.name}
+                          onClick={() => setSelectedColor(c.name)}
                         />
                       ))
                     ) : (
@@ -179,8 +244,11 @@ const product = () => {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4 mt-8 sm:flex-row">
-                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide text-white transition duration-300 cursor-pointer bg-neutral-900 hover:bg-gray-900">
+              <div className="flex flex-col gap-4 mt-8 sm:flex-row relative">
+                <button className="flex items-center justify-center gap-2 px-8 py-2 text-sm font-normal tracking-wide text-white transition duration-300 cursor-pointer bg-neutral-900 hover:bg-gray-900"
+                  onClick={handleAddToCart}
+                  disabled={!serverProductDetails}
+                >
                   <MdOutlineShoppingCart />
                   Add to Cart
                 </button>
@@ -201,6 +269,14 @@ const product = () => {
                   </svg>
                   Add to Favourites
                 </button>
+                {/* Error Box */}
+                <div
+                  className={`absolute left-0 right-0 mt-2 transition-all duration-500 z-10 ${errorMsg ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0 pointer-events-none'}`}
+                >
+                  <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded shadow text-center">
+                    {errorMsg}
+                  </div>
+                </div>
               </div>
 
               {/* Interesting: Social Proof */}
@@ -424,40 +500,7 @@ const product = () => {
               </div>
             </div>
 
-            {/* Interesting: FAQ */}
-            <div className="mt-12 border-t-[1px] border-gray-300 pt-10">
-              <h3 className="mb-6 text-xl font-semibold">
-                Frequently Asked Questions
-              </h3>
-              <div className="space-y-2">
-                <details className="p-2 rounded bg-gray-50">
-                  <summary className="font-medium cursor-pointer">
-                    Is this hat machine washable?
-                  </summary>
-                  <p className="mt-1 text-sm text-gray-700">
-                    Yes, it is safe for machine wash. Use cold water and gentle
-                    cycle for best results.
-                  </p>
-                </details>
-                <details className="p-2 rounded bg-gray-50">
-                  <summary className="font-medium cursor-pointer">
-                    What is the return policy?
-                  </summary>
-                  <p className="mt-1 text-sm text-gray-700">
-                    You can return the product within 30 days for a full refund
-                    if you are not satisfied.
-                  </p>
-                </details>
-                <details className="p-2 rounded bg-gray-50">
-                  <summary className="font-medium cursor-pointer">
-                    Do you ship internationally?
-                  </summary>
-                  <p className="mt-1 text-sm text-gray-700">
-                    Currently, we only ship within South Africa.
-                  </p>
-                </details>
-              </div>
-            </div>
+          
           </div>
 
           <div className="mt-14">

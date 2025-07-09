@@ -8,27 +8,16 @@ import product_bucket_hat from "../assets/product_bucket_hat.png";
 import product_shirts from "../assets/product_shirts.png";
 
 const Cart = () => {
-  // Mock cart data - later this would come from your cart context/state management
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "Redeemed Bucket Hat",
-      price: 49.99,
-      quantity: 1,
-      size: "M",
-      color: "Black",
-      image: product_bucket_hat,
-    },
-    {
-      id: 2,
-      name: "Redeemed Striped Shirt",
-      price: 49.99,
-      quantity: 2,
-      size: "L",
-      color: "White",
-      image: product_shirts,
-    },
-  ]);
+  // Load cart from localStorage
+  const [cartItems, setCartItems] = useState(() => {
+    const stored = localStorage.getItem('cart');
+    return stored ? JSON.parse(stored) : [];
+  });
+
+  // Keep localStorage in sync when cartItems changes
+  React.useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cartItems));
+  }, [cartItems]);
 
   const updateQuantity = (id, newQuantity) => {
     if (newQuantity < 1) return;
@@ -86,14 +75,14 @@ const Cart = () => {
               {/* Cart Items */}
               <div className="lg:col-span-2">
                 <div className="divide-y divide-gray-100">
-                  {cartItems.map((item) => (
+                  {cartItems.map((item, idx) => (
                     <div
-                      key={item.id}
+                      key={item._id || item.id || idx}
                       className="flex flex-col items-center gap-4 py-3 sm:flex-row"
                     >
-                      <Link to={`/product/${item.id}`} className="shrink-0">
+                      <Link to={`/product/${item.slug || item.id}`} state={{productId: item._id}} className="shrink-0">
                         <img
-                          src={item.image}
+                          src={item.images && item.images[0] ? item.images[0] : item.image}
                           alt={item.name}
                           className="object-cover rounded h-28 w-28 bg-gray-50"
                         />
@@ -111,9 +100,11 @@ const Cart = () => {
                       </div>
                       <div className="flex items-center gap-0 mt-2 sm:mt-0">
                         <button
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
-                          }
+                          onClick={() => {
+                            setCartItems(prev => prev.map((ci, i) =>
+                              i === idx ? { ...ci, quantity: Math.max(1, ci.quantity - 1) } : ci
+                            ));
+                          }}
                           className="w-8 h-8 text-base text-gray-600 border border-gray-200 rounded hover:bg-gray-100"
                         >
                           -
@@ -122,9 +113,11 @@ const Cart = () => {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
-                          }
+                          onClick={() => {
+                            setCartItems(prev => prev.map((ci, i) =>
+                              i === idx ? { ...ci, quantity: ci.quantity + 1 } : ci
+                            ));
+                          }}
                           className="w-8 h-8 text-base text-gray-600 border border-gray-200 rounded hover:bg-gray-100"
                         >
                           +

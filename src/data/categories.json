@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Ladies’s Fashion",
+    "description": "Explore our latest collection of ladies' fashion.",
+    "image": "../assets/category_ladies.jpg",
+    "link": "/products?category=ladies"
+  },
+  {
+    "name": "Men’s Fashion",
+    "description": "Discover our exclusive collection of Men's Fashion.",
+    "image": "../assets/category_men.jpg",
+    "link": "/products?category=men"
+  },
+  {
+    "name": "Caps & Accessories",
+    "description": "Explore our stylish collection of caps and accessories.",
+    "image": "../assets/category_caps.jpg",
+    "link": "/products?category=caps"
+  }
+]

@@ -13,6 +13,52 @@ import { Link } from "react-router-dom";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Get cart count from localStorage
+  const [cartCount, setCartCount] = useState(() => {
+    const stored = localStorage.getItem('cart');
+    if (!stored) return 0;
+    try {
+      const arr = JSON.parse(stored);
+      return Array.isArray(arr) ? arr.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+    } catch {
+      return 0;
+    }
+  });
+
+
+  // Listen for cart changes in localStorage (from other tabs/pages) and in this tab (custom event)
+  React.useEffect(() => {
+    const updateCartCount = () => {
+      const stored = localStorage.getItem('cart');
+      if (!stored) return setCartCount(0);
+      try {
+        const arr = JSON.parse(stored);
+        setCartCount(Array.isArray(arr) ? arr.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0);
+      } catch {
+        setCartCount(0);
+      }
+    };
+    window.addEventListener('storage', updateCartCount);
+    window.addEventListener('cartUpdated', updateCartCount);
+    updateCartCount();
+    return () => {
+      window.removeEventListener('storage', updateCartCount);
+      window.removeEventListener('cartUpdated', updateCartCount);
+    };
+  }, []);
+
+  // Also update cart count when Header mounts (in case cart changed in this tab)
+  React.useEffect(() => {
+    const stored = localStorage.getItem('cart');
+    if (!stored) return setCartCount(0);
+    try {
+      const arr = JSON.parse(stored);
+      setCartCount(Array.isArray(arr) ? arr.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0);
+    } catch {
+      setCartCount(0);
+    }
+  }, []);
+
   return (
     <>
       <header className="sticky top-0 z-50 bg-white shadow-sm">
@@ -83,8 +129,8 @@ const Header = () => {
             <Link to={"/cart"}>
               <p className="relative flex items-center gap-1 text-base font-light transition duration-300 cursor-pointer text-neutral-900 font-Outfit md:text-lg hover:text-neutral-500">
                 <MdOutlineShoppingCart /> Cart
-                <span className="absolute -top-1 left-2 bg-red-600 text-white text-[10px] font-Outfit font-light px-1 rounded-full">
-                  0
+                <span className="absolute -top-1 left-2 bg-red-600 text-white text-[10px] font-Outfit font-light px-1 rounded-full min-w-[16px] text-center">
+                  {cartCount}
                 </span>
               </p>
             </Link>

@@ -15,21 +15,55 @@ import products from "../data/products";
 import { useState, useEffect } from "react";
 import { useMemo } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 const Products = () => {
+  const [serverProducts, setServerProducts] = useState([]);
+
+  // Dynamic filter state (for filter UI)
   const [filters, setFilters] = useState({
     category: "",
     size: "",
     color: "",
     priceMin: "",
     priceMax: "",
+    gender: "",
   });
 
-  const [serverProducts, setServerProducts] = useState([]);
+  // Applied filters (for actual filtering)
+  const [appliedFilters, setAppliedFilters] = useState({
+    category: "",
+    size: "",
+    color: "",
+    priceMin: "",
+    priceMax: "",
+    gender: "",
+  });
+
+  // Unique filter options from serverProducts
+  const categories = Array.from(
+    new Set(serverProducts.map((p) => p.category))
+  ).filter(Boolean);
+  const sizes = Array.from(
+    new Set(serverProducts.flatMap((p) => p.sizes))
+  ).filter(Boolean);
+  const colors = Array.from(
+    new Set(serverProducts.flatMap((p) => p.colors.map((c) => c.name)))
+  ).filter(Boolean);
+  const genders = Array.from(
+    new Set(serverProducts.map((p) => p.gender))
+  ).filter(Boolean);
+
+    const api_url =
+    import.meta.env.VITE_ENVIRONMENT == "PRODUCTION"
+      ? import.meta.env.VITE_API_URL
+      : import.meta.env.VITE_API_URL_LOCAL;
+
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/products");
+        const response = await axios.get(`${api_url}/api/products`);
         setServerProducts(response.data);
         console.log("Fetched products:", response.data);
       } catch (error) {
@@ -39,26 +73,62 @@ const Products = () => {
     fetchProducts();
   }, []);
 
+  // Sorting state
+  const [sortOption, setSortOption] = useState("relevance");
+
+  // Only apply filters when user clicks button
   const filteredProducts = useMemo(() => {
-    return serverProducts.filter((product) => {
-      if (filters.category && product.category !== filters.category)
-        return false;
-      if (filters.gender && product.gender !== filters.gender) return false;
-      if (filters.size && !product.sizes.includes(filters.size)) return false;
+    let filtered = serverProducts.filter((product) => {
       if (
-        filters.color &&
+        appliedFilters.category &&
+        product.category !== appliedFilters.category
+      )
+        return false;
+      if (appliedFilters.gender && product.gender !== appliedFilters.gender)
+        return false;
+      if (appliedFilters.size && !product.sizes.includes(appliedFilters.size))
+        return false;
+      if (
+        appliedFilters.color &&
         !product.colors.some(
-          (c) => c.name.toLowerCase() === filters.color.toLowerCase()
+          (c) => c.name.toLowerCase() === appliedFilters.color.toLowerCase()
         )
       )
         return false;
-      if (filters.priceMin && product.price < Number(filters.priceMin))
+      if (
+        appliedFilters.priceMin &&
+        product.price < Number(appliedFilters.priceMin)
+      )
         return false;
-      if (filters.priceMax && product.price > Number(filters.priceMax))
+      if (
+        appliedFilters.priceMax &&
+        product.price > Number(appliedFilters.priceMax)
+      )
         return false;
       return true;
     });
-  }, [filters]);
+
+    // Sorting logic
+    if (sortOption === "priceLowHigh") {
+      filtered = [...filtered].sort((a, b) => a.price - b.price);
+    } else if (sortOption === "priceHighLow") {
+      filtered = [...filtered].sort((a, b) => b.price - a.price);
+    } else if (sortOption === "newest") {
+      filtered = [...filtered].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+      );
+    } else if (sortOption === "rating") {
+      filtered = [...filtered].sort(
+        (a, b) => (b.rating?.average || 0) - (a.rating?.average || 0)
+      );
+    }
+    // "relevance" = no sort (default order)
+   
+    return filtered;
+    
+  }, [appliedFilters, serverProducts, sortOption]);
+
+
 
   return (
     <>
@@ -66,8 +136,8 @@ const Products = () => {
 
       <div className="flex flex-col items-start justify-center w-full px-4 pt-8 bg-neutral-100 lg:flex-row">
         {/* Sidebar */}
-        <div className="bg-white w-full lg:w-[300px] mb-4 lg:mb-0 flex-shrink-0 shadow-sm rounded-lg">
-          <div className="w-full p-3 font-semibold border-b border-neutral-200 font-Raleway text-neutral-800">
+        <div className="bg-white w-full lg:w-[300px] mb-4 lg:mb-0 flex-shrink-0 shadow-sm rounded-lg sticky top-40 z-20">
+          <div className="w-full p-3 font-semibold border-b border-neutral-200 font-Raleway text-neutral-800 bg-white sticky top-0 z-30">
             Categories and Filters
           </div>
           <div className="flex flex-col gap-4 p-4">
@@ -76,15 +146,44 @@ const Products = () => {
               <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Category
               </label>
-              <select className="w-full px-3 py-2 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400">
-                <option>All</option>
-                <option>T-Shirts</option>
-                <option>Hoodies</option>
-                <option>Jeans</option>
-                <option>Jackets</option>
-                <option>Accessories</option>
+              <select
+                className="w-full px-3 py-2 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                value={filters.category}
+                onChange={(e) =>
+                  setFilters((f) => ({ ...f, category: e.target.value }))
+                }
+              >
+                <option value="">All</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
               </select>
             </div>
+
+            {/* Gender */}
+            {genders.length > 1 && (
+              <div>
+                <label className="block mb-1 text-sm font-medium text-neutral-700">
+                  Gender
+                </label>
+                <select
+                  className="w-full px-3 py-2 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                  value={filters.gender}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, gender: e.target.value }))
+                  }
+                >
+                  <option value="">All</option>
+                  {genders.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Size */}
             <div>
@@ -92,10 +191,18 @@ const Products = () => {
                 Size
               </label>
               <div className="flex flex-wrap gap-2">
-                {["XS", "S", "M", "L", "XL", "XXL"].map((size) => (
+                {sizes.map((size) => (
                   <button
                     key={size}
-                    className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
+                    className={`px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200 ${
+                      filters.size === size ? "bg-neutral-800 text-white" : ""
+                    }`}
+                    onClick={() =>
+                      setFilters((f) => ({
+                        ...f,
+                        size: f.size === size ? "" : size,
+                      }))
+                    }
                   >
                     {size}
                   </button>
@@ -109,20 +216,27 @@ const Products = () => {
                 Color
               </label>
               <div className="flex flex-wrap gap-2">
-                {["Black", "White", "Blue", "Red", "Green", "Yellow"].map(
-                  (color) => (
-                    <button
-                      key={color}
-                      className="px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200"
-                    >
-                      {color}
-                    </button>
-                  )
-                )}
+                {colors.map((color) => (
+                  <button
+                    key={color}
+                    className={`px-3 py-1 text-sm transition border rounded-lg border-neutral-300 hover:bg-neutral-200 ${
+                      filters.color === color ? "bg-neutral-800 text-white" : ""
+                    }`}
+                    onClick={() =>
+                      setFilters((f) => ({
+                        ...f,
+                        color: f.color === color ? "" : color,
+                      }))
+                    }
+                  >
+                    {color}
+                  </button>
+                ))}
               </div>
             </div>
 
             {/* Price Range */}
+
             <div>
               <label className="block mb-1 text-sm font-medium text-neutral-700">
                 Price Range
@@ -132,17 +246,28 @@ const Products = () => {
                   type="number"
                   placeholder="Min"
                   className="w-16 px-2 py-1 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                  value={filters.priceMin}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, priceMin: e.target.value }))
+                  }
                 />
                 <span className="text-neutral-500">-</span>
                 <input
                   type="number"
                   placeholder="Max"
                   className="w-16 px-2 py-1 text-sm transition border rounded-lg border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                  value={filters.priceMax}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, priceMax: e.target.value }))
+                  }
                 />
               </div>
             </div>
 
-            <button className="px-4 py-2 mt-2 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700">
+            <button
+              className="px-4 py-2 mt-2 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700"
+              onClick={() => setAppliedFilters({ ...filters })}
+            >
               Apply Filters
             </button>
           </div>
@@ -153,7 +278,9 @@ const Products = () => {
           {/* Top Bar */}
           <div className="flex flex-col items-start justify-between w-full gap-3 px-4 py-3 bg-white rounded-lg shadow-sm sm:flex-row sm:items-center">
             <span className="text-sm text-neutral-700">
-              Showing {products.length} products
+              Showing{" "}
+              {serverProducts.length === 0 ? 0 : filteredProducts.length}{" "}
+              product{filteredProducts.length === 1 ? "" : "s"}
             </span>
             <div className="flex items-center gap-2">
               <label htmlFor="sort" className="text-sm text-neutral-700">
@@ -163,7 +290,8 @@ const Products = () => {
                 <select
                   id="sort"
                   className="px-3 py-2 pr-8 text-sm transition bg-white border rounded-lg appearance-none border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-400"
-                  defaultValue="relevance"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value)}
                 >
                   <option value="relevance">Relevance</option>
                   <option value="priceLowHigh">Price: Low to High</option>
@@ -181,40 +309,63 @@ const Products = () => {
           {/* Products Grid */}
           <div className="flex flex-col w-full pt-4 pb-5 bg-white rounded-lg shadow-sm gap-y-4">
             <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4">
-              {serverProducts.map((product) => (
-                <div key={product._id} className="relative p-1 rounded-md">
-                  <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
-                    <CiHeart className="text-lg" />
-                  </div>
-
-                  <div className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md">
-                    <img
-                      src={product.images[0]}
-                      alt={product.name}
-                      className="object-cover w-full h-24 rounded-md md:h-32"
-                    />
-                  </div>
-
-                  <h3 className="mb-1 text-sm font-semibold md:text-base text-balance line-clamp-2 font-Raleway text-neutral-800">
-                    {product.name}
-                  </h3>
-
-                  <p className="mb-2 text-sm font-normal font-Raleway">
-                   R {product.price}
-                  </p>
-
-                  <div className="flex items-center text-sm">
-                    <Stars rating={product.rating.average} />
-                  </div>
-                </div>
-              ))}
+              {serverProducts.length === 0
+                ? Array(4)
+                    .fill(0)
+                    .map((_, i) => (
+                      <div
+                        key={i}
+                        className="relative p-1 rounded-md animate-pulse bg-neutral-100"
+                      >
+                        <div className="px-3 py-4 mb-1 rounded-md">
+                          <div className="w-full h-24 md:h-32 bg-gray-200 rounded-md"></div>
+                        </div>
+                        <div className="pb-4 pl-3">
+                          <div className="mb-1 h-5 w-3/4 bg-gray-200 rounded"></div>
+                          <div className="mb-2 h-4 w-1/2 bg-gray-200 rounded"></div>
+                          <div className="flex items-center h-4 w-1/3 bg-gray-200 rounded"></div>
+                        </div>
+                      </div>
+                    ))
+                : filteredProducts.map((product) => (
+                    <Link
+                      to={`/product/${product.slug}`}
+                      state={{ productId: product._id }}
+                    >
+                      {" "}
+                      <div
+                        key={product._id}
+                        className="relative p-1 rounded-md"
+                      >
+                        <div className="absolute z-10 p-2 transition duration-300 bg-white border rounded-full top-4 right-4 border-neutral-300 hover:bg-neutral-100">
+                          <CiHeart className="text-lg" />
+                        </div>
+                        <div className="px-3 py-10 mb-4 transition-shadow duration-300 rounded-md cursor-pointer bg-neutral-100 hover:shadow-md">
+                          <img
+                            src={product.images[0]}
+                            alt={product.name}
+                            className="object-cover w-full h-24 rounded-md md:h-32"
+                          />
+                        </div>
+                        <h3 className="mb-1 text-sm font-semibold md:text-base text-balance line-clamp-2 font-Raleway text-neutral-800">
+                          {product.name}
+                        </h3>
+                        <p className="mb-2 text-sm font-normal font-Raleway">
+                          R {product.price}
+                        </p>
+                        <div className="flex items-center text-sm">
+                          <Stars rating={product.rating.average} />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
             </div>
 
-            <div className="flex justify-center w-full">
+            {/* <div className="flex justify-center w-full">
               <button className="px-6 py-2 mt-4 text-sm text-white transition rounded-lg bg-neutral-800 hover:bg-neutral-700">
                 Load More Products
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

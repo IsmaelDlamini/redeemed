@@ -86,10 +86,10 @@ const Header = () => {
         </div>
 
         {/* Main nav */}
-        <div className="mx-auto w-full max-w-[1100px] flex flex-col md:flex-row items-center justify-between py-3 md:mt-4 md:pb-6 bg-white gap-4 px-4 md:px-0 relative">
+        <div className="mx-auto w-full max-w-[1100px] flex flex-col md:flex-row items-center justify-between py-5 md:mt-4 md:pb-6 bg-white gap-4 px-4 md:px-0 relative min-h-[72px] md:min-h-0">
           <div className="flex items-center justify-between w-full gap-x-4 md:w-auto md:justify-start">
             <Link to={"/"}>
-              <img src={site_logo} alt="site logo" className="w-32 md:w-40" />
+              <img src={site_logo} alt="site logo" className="w-40 md:w-52 transition-all duration-200" />
             </Link>
             {/* Desktop nav */}
             <div className="items-center hidden gap-2 text-sm font-Outfit md:gap-4 md:text-base md:flex">
@@ -97,16 +97,26 @@ const Header = () => {
               <p>MEN</p>
               <p>WOMEN</p>
             </div>
-            {/* Burger menu button for mobile */}
-            <button
-              className="flex items-center ml-2 text-2xl md:hidden text-neutral-900 focus:outline-none"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Open menu"
-            >
-              <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+            {/* Mobile: Cart icon next to burger menu */}
+            <div className="flex items-center md:hidden gap-2">
+              <Link to={"/cart"}>
+                <span className="relative flex items-center text-2xl text-neutral-900">
+                  <MdOutlineShoppingCart />
+                  <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-Outfit font-light px-1 rounded-full min-w-[16px] text-center">
+                    {cartCount}
+                  </span>
+                </span>
+              </Link>
+              <button
+                className="flex items-center ml-2 text-2xl md:hidden text-neutral-900 focus:outline-none"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Open menu"
+              >
+                <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* Search bar - hidden on small screens */}
@@ -152,7 +162,6 @@ const Header = () => {
                   <Link to="/products" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2"><MdOutlineShoppingCart />All products</Link>
                   <span className="flex items-center gap-2"><GrLocation />Men</span>
                   <span className="flex items-center gap-2"><FaRegUser />Women</span>
-                  <Link to="/cart" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2"><MdOutlineShoppingCart /> Cart</Link>
                   <span className="flex items-center gap-2"><FaRegUser /> Account</span>
                   <span className="flex items-center gap-2"><GrLocation /> Stores</span>
                 </nav>

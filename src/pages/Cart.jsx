@@ -193,9 +193,9 @@ const Cart = () => {
                       </p>
                     )}
                   </div>
-                  <button className="w-full py-3 mt-6 text-white transition duration-300 rounded-md cursor-pointer bg-neutral-700 hover:bg-neutral-500">
+                 <Link to="/checkout"><button className="w-full py-3 mt-6 text-white transition duration-300 rounded-md cursor-pointer bg-neutral-700 hover:bg-neutral-500">
                     Proceed to Checkout
-                  </button>
+                  </button></Link> 
                   <div className="flex items-center justify-center gap-2 mt-4 text-sm text-green-700">
                     <svg
                       className="w-5 h-5 text-green-600"

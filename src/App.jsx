@@ -9,6 +9,7 @@ import Product from './pages/product'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Account from './pages/Account'
+import OrderSummary from './pages/OrderSummary'
 
 function App() {
   
@@ -27,6 +28,7 @@ function App() {
         <Route path="/account" element={<Account />} />
         <Route path="/products/men" element={<Products />} />
         <Route path="/products/women" element={<Products />} />
+        <Route path="/order-summary" element={<OrderSummary />} />
       </Routes>
     </Router>
     </>

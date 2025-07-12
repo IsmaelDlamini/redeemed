@@ -23,6 +23,13 @@ const OrderSummary = () => {
       <Header />
       <div className="flex flex-col items-center w-full min-h-screen pt-8 pb-20 bg-white font-outfit">
         <div className="w-full max-w-2xl bg-white border border-gray-100 rounded-lg p-6">
+          <div className="flex flex-col items-center justify-center mb-6">
+            <svg className="w-14 h-14 text-green-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="white" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 13l3 3 5-5" />
+            </svg>
+            <span className="text-green-600 text-xl font-semibold">Order has been placed successfully!</span>
+          </div>
           <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Order Summary</h2>
           <div className="mb-6">
             <h3 className="text-lg font-medium mb-2">Contact Info</h3>
@@ -73,23 +80,18 @@ const OrderSummary = () => {
               <div className="p-3 bg-gray-50 border border-gray-200 rounded text-sm text-neutral-700">
                 <strong>Capitec Direct Payment Instructions:</strong>
                 <ol className="list-decimal ml-5 mt-2 space-y-1">
-                  <li>Open your Capitec banking app.</li>
-                  <li>Select "Pay Me" and scan the QR code (provided after placing the order).</li>
+                  <li>Press the button below to open the Capitec app and make your payment.</li>
                   <li>Confirm the payment amount and recipient.</li>
                   <li>After completing the payment, send the proof of payment to andilenhleko@gmail.com</li>
-                  <li>Complete the payment and return to this page.</li>
+                  <li>Use the reference number provided in your order confirmation.</li>
                   <li>Once payment is received, your order will be processed.</li>
                 </ol>
-                <div className="my-4 flex items-center justify-center">
-                  <span className="mx-2 text-xs font-semibold text-gray-500">OR</span>
-                </div>
-                <div className="flex flex-col items-start gap-2">
-                  <span className="text-sm text-neutral-700">Alternatively, you can pay directly in the Capitec app:</span>
+                <div className="flex flex-col items-start gap-2 mt-4">
                   <a
                     href="https://pay.capitecbank.co.za/payme/A8QV4C"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block px-4 py-2 mt-1 text-xs font-medium text-white bg-[#6A1B9A] rounded hover:bg-[#4A148C] transition mx-auto"
+                    className="inline-block px-4 py-2 text-xs font-medium text-white bg-[#6A1B9A] rounded hover:bg-[#4A148C] transition mx-auto"
                   >
                     Open Capitec App to Pay
                   </a>

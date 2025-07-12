@@ -426,51 +426,13 @@ const Checkout = () => {
                   </div>
                   {selectedPayment === "capitec" && showInstructions && (
                     <div className="mt-3 p-3 bg-gray-50 border border-gray-200 rounded text-sm text-neutral-700">
-                      <strong>Capitec Direct Payment Instructions:</strong>
+                      <strong>Capitec Payment Instructions:</strong>
                       <ol className="list-decimal ml-5 mt-2 space-y-1">
-                        <li>Open your Capitec banking app.</li>
-                        <li>
-                          Select "Pay Me" and scan the QR code (provided after
-                          placing the order).
-                        </li>
-                        <li>Confirm the payment amount and recipient.</li>
-                        <li>
-                          After completing the payment, send the proof of
-                          payment to andilenhleko@gmail.com
-                        </li>
-                        <li>Complete the payment and return to this page.</li>
-                        <li>
-                          Once payment is received, your order will be
-                          processed.
-                        </li>
+                        <li>After placing your order, Capitec payment instructions will be provided on the order summary page.</li>
+                        <li>These instructions will also be sent to your email address.</li>
+                        <li>Please follow the instructions to complete your payment.</li>
                       </ol>
-                      <div className="my-4 flex items-center justify-center">
-                        <span className="mx-2 text-xs font-semibold text-gray-500">
-                          OR
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-start gap-2">
-                        <span className="text-sm text-neutral-700">
-                          Alternatively, you can pay directly in the Capitec
-                          app:
-                        </span>
-                        <a
-                          href="https://pay.capitecbank.co.za/payme/A8QV4C"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-block px-4 py-2 mt-1 text-xs font-medium text-white bg-[#6A1B9A] rounded hover:bg-[#4A148C] transition mx-auto"
-                        >
-                          Open Capitec App to Pay
-                        </a>
-                        <span className="block mt-1 text-xs text-gray-500">
-                          If the app does not open, please ensure you have the
-                          Capitec app installed.
-                        </span>
-                      </div>
-                      <span className="block mt-2 text-xs text-gray-500">
-                        If you need help, contact support for step-by-step
-                        assistance.
-                      </span>
+                      <span className="block mt-2 text-xs text-gray-500">If you need help, contact support for step-by-step assistance.</span>
                     </div>
                   )}
                 </fieldset>
@@ -491,7 +453,7 @@ const Checkout = () => {
                 </section>
                 <div className="mt-4">
                   <button
-                    type="submit"
+                    type="button"
                     className="w-full py-3 font-normal text-white transition rounded-md bg-neutral-700 hover:bg-neutral-800"
                     onClick={async (e) => {
                       e.preventDefault();
@@ -522,46 +484,72 @@ const Checkout = () => {
                         payment,
                       };
 
-                      localStorage.setItem(
-                        "orderInfo",
-                        JSON.stringify(orderInfo)
-                      );
+                      const specialInstructions = form["special_notes"].value;
+                      localStorage.setItem("orderInfo", JSON.stringify(orderInfo));
 
+                      // 1. Send order data to database
                       try {
-                        const response = await fetch(
-                          `${api_url}/send-email`,
-                          {
-                            method: "POST",
-                            headers: {
-                              "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({
-                              contact,
-                              shipping,
-                              payment,
-                              cartItems,
-                              subtotal,
-                              shipping,
-                              total,
-                            }),
-                          }
-                        );
-
-                        const result = await response.json();
-                        if (!result.success) {
-                          console.error("Failed to send email:", result.error);
-                          alert(
-                            "Email could not be sent, but your order was saved."
-                          );
+                        // Replace 'YOUR_DATABASE_URL' with your actual endpoint
+                        const dbResponse = await fetch(`${api_url}/api/orders`, {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                          },
+                          body: JSON.stringify({
+                            contact,
+                            shipping,
+                            payment,
+                            cartItems,
+                            subtotal,
+                            shipping,
+                            total,
+                            shippingFee: 50,
+                            specialInstructions,
+                          }),
+                        });
+                        const dbResult = await dbResponse.json();
+                        if (!dbResult.success) {
+                          alert("Order could not be saved. Please try again.");
+                          return;
                         }
+                        // 2. Send confirmation email
+                        try {
+                          const response = await fetch(
+                            `${api_url}/send-email`,
+                            {
+                              method: "POST",
+                              headers: {
+                                "Content-Type": "application/json",
+                              },
+                              body: JSON.stringify({
+                                contact,
+                                shipping,
+                                payment,
+                                cartItems,
+                                subtotal,
+                                shipping,
+                                total,
+                                shippingFee: 50,
+                                specialInstructions,
+                              }),
+                            }
+                          );
+                          const result = await response.json();
+                          if (!result.success) {
+                            console.error("Failed to send email:", result.error);
+                            alert("Email could not be sent, but your order was saved.");
+                          }
+                          console.log(result);
+                        } catch (err) {
+                          console.error("Fetch error:", err);
+                          alert("Something went wrong when sending the confirmation email.");
+                        }
+                        window.scrollTo(0, 0);
+                        navigate("/order-summary");
                       } catch (err) {
-                        console.error("Fetch error:", err);
-                        alert(
-                          "Something went wrong when sending the confirmation email."
-                        );
+                        console.error("Database error:", err);
+                        alert("Something went wrong when saving your order. Please try again.");
                       }
-
-                      navigate("/order-summary");
                     }}
                   >
                     Place order

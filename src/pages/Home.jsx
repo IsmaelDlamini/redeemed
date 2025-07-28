@@ -239,9 +239,9 @@ const Home = () => {
             </div>
           </div>
 
-          <button className="block px-4 py-2 mx-auto mt-10 text-base font-thin text-white transition duration-300 cursor-pointer bg-neutral-900 md:px-6 md:mt-15 font-PlusJakarta w-fit md:text-lg">
+          <Link to="/products" onClick={() => window.scrollTo(0, 0)}><button className="block px-4 py-2 mx-auto mt-10 text-base font-thin text-white transition duration-300 cursor-pointer bg-neutral-900 md:px-6 md:mt-15 font-PlusJakarta w-fit md:text-lg">
             VIEW ALL PRODUCTS
-          </button>
+          </button></Link>
         </section>
 
         <section>

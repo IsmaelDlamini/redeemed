@@ -28,7 +28,7 @@ const OrderSummary = () => {
               <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="white" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 13l3 3 5-5" />
             </svg>
-            <span className="text-green-600 text-xl font-semibold">Order has been placed successfully!</span>
+            <span className="text-green-600 text-xl font-semibold text-center">Order has been placed successfully!</span>
           </div>
           <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Order Summary</h2>
           <div className="mb-6">

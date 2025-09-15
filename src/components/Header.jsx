@@ -115,7 +115,7 @@ const Header = () => {
             </Link>
             {/* Search */}
             <button
-              className="text-2xl text-neutral-900"
+              className="text-3xl text-neutral-900"
               onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
               aria-label="Open search"
             >

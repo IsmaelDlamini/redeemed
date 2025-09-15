@@ -64,9 +64,9 @@ const Products = () => {
       try {
         const response = await axios.get(`${api_url}/api/products`);
         setServerProducts(response.data);
-        console.log("Fetched products:", response.data);
+        // products fetched
       } catch (error) {
-        console.error("Error fetching products:", error);
+        // handle fetch error
       }
     };
     fetchProducts();
@@ -158,12 +158,7 @@ const Products = () => {
 
   // Debug logging
   useEffect(() => {
-    console.debug(
-      "Products page searchQuery:",
-      searchQuery,
-      "filtered:",
-      filteredProducts.length
-    );
+    // debug: products filter changed (removed console output for production)
   }, [searchQuery, filteredProducts.length]);
 
   return (

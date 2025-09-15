@@ -67,10 +67,9 @@ const product = () => {
           `${api_url}/api/products/${productId}`
         );
         setServerProductDetails(response.data);
-        console.log("Fetched product details:", response.data);
-        console.log(response);
+        // product details fetched
       } catch (error) {
-        console.error("Error fetching products:", error);
+        // handle fetch error
       }
     };
     fetchProductDetails();
@@ -88,9 +87,9 @@ const product = () => {
       try {
         const response = await axios.get(`${api_url}/api/products`);
         setServerProducts(response.data);
-        console.log("Fetched products:", response.data);
+        // products fetched
       } catch (error) {
-        console.error("Error fetching products:", error);
+        // handle fetch error
       }
     };
     fetchProducts();

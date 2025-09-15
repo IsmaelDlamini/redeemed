@@ -76,9 +76,9 @@ const Home = () => {
       try {
         const response = await axios.get(`${api_url}/api/products`);
         setServerProducts(response.data);
-        console.log("Fetched products:", response.data);
+        // Fetched products successfully
       } catch (error) {
-        console.error("Error fetching products:", error);
+        // Handle fetch error (consider showing UI feedback)
       }
     };
     fetchProducts();
@@ -216,7 +216,7 @@ const Home = () => {
               game!
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 px-2">
               {serverProducts.length === 0
                 ? Array(8)
                     .fill(0)
@@ -253,7 +253,7 @@ const Home = () => {
                               <Stars rating={rating} />
                               <span className="text-xs text-neutral-500">({product.numReviews ?? 0})</span>
                             </div>
-                            <div className="text-sm font-semibold text-neutral-900">R{product.price}</div>
+                            {/* <div className="text-sm font-semibold text-neutral-900">R{product.price}</div> */}
                           </div>
 
                           <div className="mt-4 flex items-center gap-2">

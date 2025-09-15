@@ -536,18 +536,17 @@ const Checkout = () => {
                           );
                           const result = await response.json();
                           if (!result.success) {
-                            console.error("Failed to send email:", result.error);
+                            // email send failed; notify user
                             alert("Email could not be sent, but your order was saved.");
                           }
-                          console.log(result);
                         } catch (err) {
-                          console.error("Fetch error:", err);
+                          // fetch error when sending confirmation email
                           alert("Something went wrong when sending the confirmation email.");
                         }
                         window.scrollTo(0, 0);
                         navigate("/order-summary");
                       } catch (err) {
-                        console.error("Database error:", err);
+                        // database/save error
                         alert("Something went wrong when saving your order. Please try again.");
                       }
                     }}

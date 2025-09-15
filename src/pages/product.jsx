@@ -348,7 +348,7 @@ const product = () => {
                 <span className="flex items-center text-yellow-500">
                   {/* Star icons */}
                   {serverProductDetails ? (
-                    <Stars rating={serverProductDetails.rating.average} />
+                    <Stars rating={serverProductDetails.rating?.average ?? 0} />
                   ) : (
                     <span className="inline-block h-5 w-24 bg-gray-200 rounded animate-pulse"></span>
                   )}
@@ -466,7 +466,7 @@ const product = () => {
                           R {product.price}
                         </p>
                         <div className="flex items-center text-sm">
-                          <Stars rating={product.rating.average} />{" "}
+                          <Stars rating={product.rating?.average ?? 0} />{" "}
                         </div>
                       </Link>
                     </div>

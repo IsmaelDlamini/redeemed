@@ -16,8 +16,9 @@ import categoryCaps from "../assets/category_caps.jpg";
 import axios from "axios";
 
 const Home = () => {
+  
   const api_url =
-    import.meta.env.VITE_ENVIRONMENT != "PRODUCTION"
+    import.meta.env.VITE_ENVIRONMENT == "DEVELOPMENT"
       ? import.meta.env.VITE_API_URL_LOCAL
       : import.meta.env.VITE_API_URL;
 

@@ -14,6 +14,7 @@ import { CiHeart } from "react-icons/ci";
 import Stars from "../components/Stars";
 import { useState } from "react";
 import { FaCheckCircle } from "../components/FaCheckCircle";
+import Toast from "../components/Toast";
 import products from "../data/products.jsx";
 import { useParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
@@ -35,6 +36,7 @@ const product = () => {
   const [selectedColor, setSelectedColor] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [showCartPopup, setShowCartPopup] = useState(false);
+  const [toasts, setToasts] = useState([]);
   // State for product image gallery
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
@@ -48,10 +50,11 @@ const product = () => {
     setShowReviewForm(false);
     setNewReview({ name: "", rating: 5, comment: "" });
   };
-  const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "PRODUCTION"
-      ? import.meta.env.VITE_API_URL
-      : import.meta.env.VITE_API_URL_LOCAL;
+  
+   const api_url =
+    import.meta.env.VITE_ENVIRONMENT != "PRODUCTION"
+      ? import.meta.env.VITE_API_URL_LOCAL
+      : import.meta.env.VITE_API_URL;
 
       const [serverProducts, setServerProducts] = useState([]);
 
@@ -120,6 +123,12 @@ const product = () => {
     );
     if (existing) {
       setCartPopupMsg("This item is already in your cart.");
+      // show info toast
+      const id = Date.now();
+      setToasts((t) => [
+        ...t,
+        { id, message: "This item is already in your cart.", type: "info" },
+      ]);
     } else {
       cart.push({
         ...serverProductDetails,
@@ -131,8 +140,13 @@ const product = () => {
       // Dispatch a custom event so Header updates live
       window.dispatchEvent(new Event("cartUpdated"));
       setCartPopupMsg("Added to cart!");
+      const id = Date.now();
+      setToasts((t) => [
+        ...t,
+        { id, message: "Added to cart!", type: "success" },
+      ]);
     }
-    setShowCartPopup(true);
+    setShowCartPopup(false);
   };
 
   return (
@@ -312,34 +326,20 @@ const product = () => {
                     {errorMsg}
                   </div>
                 </div>
-                {/* Cart Added Popup */}
-                {showCartPopup && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-40">
-                    <div className="bg-white rounded-lg shadow-lg p-8 max-w-xs w-full flex flex-col items-center relative animate-fade-in">
-                      <button
-                        className="absolute top-2 right-2 text-2xl text-gray-400 hover:text-gray-700 focus:outline-none"
-                        onClick={() => setShowCartPopup(false)}
-                        aria-label="Close popup"
-                      >
-                        &times;
-                      </button>
-                      <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
-                        <FaCheckCircle className="w-10 h-10 text-green-600" />
-                      </div>
-                      <p className="text-lg font-semibold text-green-700 mb-2">
-                        {cartPopupMsg}
-                      </p>
-                      <button
-                        className="mt-2 px-4 py-2 bg-neutral-900 text-white rounded hover:bg-orange-600 transition"
-                        onClick={() => {
-                          window.location.href = "/cart";
-                        }}
-                      >
-                        Go to Cart
-                      </button>
-                    </div>
-                  </div>
-                )}
+                {/* Toasts (minimal, modern) */}
+                <div className="fixed right-4 bottom-6 z-50 flex flex-col gap-3 items-end">
+                  {toasts.map((t) => (
+                    <Toast
+                      key={t.id}
+                      id={t.id}
+                      message={t.message}
+                      type={t.type}
+                      onClose={(id) =>
+                        setToasts((cur) => cur.filter((x) => x.id !== id))
+                      }
+                    />
+                  ))}
+                </div>
               </div>
 
               {/* Interesting: Social Proof */}

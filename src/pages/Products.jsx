@@ -54,9 +54,9 @@ const Products = () => {
 
   // API URL
   const api_url =
-    import.meta.env.VITE_ENVIRONMENT === "PRODUCTION"
-      ? import.meta.env.VITE_API_URL
-      : import.meta.env.VITE_API_URL_LOCAL;
+    import.meta.env.VITE_ENVIRONMENT != "PRODUCTION"
+      ? import.meta.env.VITE_API_URL_LOCAL
+      : import.meta.env.VITE_API_URL;
 
   // Fetch products from server
   useEffect(() => {

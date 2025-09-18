@@ -17,9 +17,9 @@ import axios from "axios";
 
 const Home = () => {
   const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "PRODUCTION"
-      ? import.meta.env.VITE_API_URL
-      : import.meta.env.VITE_API_URL_LOCAL;
+    import.meta.env.VITE_ENVIRONMENT != "PRODUCTION"
+      ? import.meta.env.VITE_API_URL_LOCAL
+      : import.meta.env.VITE_API_URL;
 
   const categories = [
     {
@@ -248,15 +248,15 @@ const Home = () => {
 
                         <div className="p-4">
                           <h3 className="text-sm font-semibold line-clamp-2 text-neutral-900 mb-2">{product.name}</h3>
-                          <div className="flex items-center justify-between">
+                          {/* <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Stars rating={rating} />
                               <span className="text-xs text-neutral-500">({product.numReviews ?? 0})</span>
                             </div>
-                            {/* <div className="text-sm font-semibold text-neutral-900">R{product.price}</div> */}
-                          </div>
+                            {/* <div className="text-sm font-semibold text-neutral-900">R{product.price}</div> 
+                          </div> */}
 
-                          <div className="mt-4 flex items-center gap-2">
+                          {/* <div className="mt-4 flex items-center gap-2">
                             <Link to={`/product/${product.slug}`} className="flex-1 text-center px-3 py-2 border border-neutral-300 rounded-full text-sm">View</Link>
                             <button className="px-3 py-2 bg-neutral-900 text-white rounded-full text-sm inline-flex items-center gap-2">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -266,7 +266,7 @@ const Home = () => {
                               </svg>
                               Add
                             </button>
-                          </div>
+                          </div> */}
                         </div>
                       </article>
                     );

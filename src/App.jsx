@@ -10,6 +10,11 @@ import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Account from './pages/Account'
 import OrderSummary from './pages/OrderSummary'
+import Admin from './pages/Admin'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
+import NotFound from './pages/NotFound'
+import Contact from './pages/Contact'
 
 function App() {
   
@@ -23,12 +28,16 @@ function App() {
         <Route path="/products" element={<Products />} />
          <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="*" element={<h1>404 Not Found</h1>} />
+    <Route path="/checkout" element={<Checkout />} />
+    <Route path="/contact" element={<Contact />} />
+    <Route path="*" element={<NotFound />} />
+    <Route path="/privacy" element={<Privacy />} />
+    <Route path="/terms" element={<Terms />} />
         <Route path="/account" element={<Account />} />
         <Route path="/products/men" element={<Products />} />
         <Route path="/products/women" element={<Products />} />
         <Route path="/order-summary" element={<OrderSummary />} />
+         <Route path="/admin" element={<Admin />} />
       </Routes>
     </Router>
     </>

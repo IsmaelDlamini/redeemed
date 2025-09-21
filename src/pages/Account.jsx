@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import Toast from "../components/Toast";
 
 const mockUser = {
   name: "John Doe",
-  email: "john@example.com",
+  email: "andilenhleko644@gmail.com",
   address: "123 Main St, Cape Town, South Africa",
 };
 
@@ -50,6 +51,12 @@ const Account = () => {
   const [form, setForm] = useState(user);
   const [activeTab, setActiveTab] = useState("profile");
   const [trackingOrderId, setTrackingOrderId] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const addToast = (message, type = "success", duration = 3000) => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t, { id, message, type, duration }]);
+  };
+  const removeToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
   const handleEdit = () => {
     setEditing(true);
@@ -79,6 +86,12 @@ const Account = () => {
     <>
       <Header />
       <div className="max-w-2xl mx-auto p-4 pt-24 min-h-screen bg-gradient-to-br from-white via-gray-50 to-gray-100">
+        {/* Toasts container */}
+        <div className="fixed right-4 bottom-6 z-50 flex flex-col gap-3 items-end">
+          {toasts.map((t) => (
+            <Toast key={t.id} id={t.id} message={t.message} type={t.type} duration={t.duration} onClose={removeToast} />
+          ))}
+        </div>
         <h1 className="text-3xl font-extrabold mb-8 flex items-center gap-3">
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-neutral-900 text-white mr-2">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -200,7 +213,7 @@ const Account = () => {
                     </div>
                     <div className="text-sm mt-2 text-gray-700">Items: {order.items.map(i => `${i.qty} x ${i.name}`).join(", ")}</div>
                     <div className="flex gap-2 mt-4 flex-wrap">
-                      <button className="px-4 py-2 bg-neutral-900 text-white rounded-lg font-semibold hover:bg-orange-600 transition" onClick={() => alert('Order details coming soon!')}>View Details</button>
+                      <button className="px-4 py-2 bg-neutral-900 text-white rounded-lg font-semibold hover:bg-orange-600 transition" onClick={() => addToast('Order details coming soon!', 'info')}>View Details</button>
                       {(order.status === 'Shipped' || order.status === 'Processing') && (
                         <button className="px-4 py-2 bg-red-100 text-red-700 rounded-lg font-semibold hover:bg-red-200 transition">Cancel Order</button>
                       )}

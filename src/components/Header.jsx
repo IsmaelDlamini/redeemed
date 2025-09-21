@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { IoLocationSharp } from "react-icons/io5";
+import { FiTruck } from "react-icons/fi";
 import { RiInstagramFill, RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook, FaRegUser, FaFire, FaMale, FaFemale } from "react-icons/fa";
+import site from "../config/site";
 import site_logo from "../assets/site_logo.png";
 import { CiSearch } from "react-icons/ci";
 import { MdOutlineShoppingCart } from "react-icons/md";
@@ -64,8 +66,8 @@ const Header = () => {
       <div className="w-full bg-neutral-50 border-b border-neutral-200/60">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between px-4 md:px-6 text-xs md:text-sm h-9">
           <div className="hidden md:flex items-center gap-2 text-neutral-500">
-            <IoLocationSharp className="text-sm" />
-            <span>64 Malelane, Arizona</span>
+            <FiTruck className="text-sm text-orange-500" />
+            <span className="font-medium">{site.deliveryMessage}</span>
           </div>
 
           <div className="flex items-center gap-2 text-neutral-700 font-medium">
@@ -74,13 +76,13 @@ const Header = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-4 text-neutral-500">
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-neutral-800 transition">
+            <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-neutral-800 transition">
               <RiInstagramFill className="text-lg" />
             </a>
-            <a href="https://wa.me/" target="_blank" rel="noreferrer" className="hover:text-neutral-800 transition">
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-neutral-800 transition">
               <RiWhatsappFill className="text-lg" />
             </a>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-neutral-800 transition">
+            <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-neutral-800 transition">
               <FaFacebook className="text-lg" />
             </a>
           </div>

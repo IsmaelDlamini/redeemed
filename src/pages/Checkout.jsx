@@ -5,6 +5,8 @@ import Footer from "../components/Footer";
 import products from "../data/products";
 import product_bucket_hat from "../assets/product_bucket_hat.png";
 import product_shirts from "../assets/product_shirts.png";
+import getApiUrl from "../lib/api";
+import Toast from "../components/Toast";
 
 const Checkout = () => {
   const navigate = useNavigate();
@@ -26,18 +28,36 @@ const Checkout = () => {
     0
   );
 
-  const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "DEVELOPMENT"
-      ? import.meta.env.VITE_API_URL_LOCAL
-      : import.meta.env.VITE_API_URL;
+  const api_url = getApiUrl();
 
-  const shipping = subtotal > 200 ? 0 : 50;
-  const total = subtotal + shipping;
+  const shippingCost = subtotal > 500 ? 0 : 100;
+  const total = subtotal + shippingCost;
+
+  const [toasts, setToasts] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const addToast = (message, type = "success", duration = 3000, position = "bottom") => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t, { id, message, type, duration, position }]);
+    return id;
+  };
+  const removeToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
   return (
     <>
       <Header />
       <div className="flex flex-col items-center w-full min-h-screen pt-8 pb-20 bg-white font-outfit">
+        {/* Top toasts (under header) */}
+        <div className="fixed right-4 top-20 z-50 flex flex-col gap-3 items-end">
+          {toasts.filter((t) => t.position === "top").map((t) => (
+            <Toast key={t.id} id={t.id} message={t.message} type={t.type} duration={t.duration} onClose={removeToast} />
+          ))}
+        </div>
+        {/* Bottom toasts container */}
+        <div className="fixed right-4 bottom-6 z-50 flex flex-col gap-3 items-end">
+          {toasts.filter((t) => t.position !== "top").map((t) => (
+            <Toast key={t.id} id={t.id} message={t.message} type={t.type} duration={t.duration} onClose={removeToast} />
+          ))}
+        </div>
         {/* Responsive layout: Order Summary always first on mobile, side-by-side on desktop */}
         <div className="w-full max-w-4xl flex flex-col md:flex-row gap-8 md:gap-10 p-0 md:p-6 bg-white border border-gray-100 rounded-none">
           {/* Order Summary - always first in DOM for mobile, sticky on desktop */}
@@ -86,7 +106,7 @@ const Checkout = () => {
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-black">Shipping</span>
                   <span className="text-black">
-                    {shipping === 0 ? "Free" : `R${shipping.toFixed(2)}`}
+                    {shippingCost === 0 ? "Free" : `R${shippingCost.toFixed(2)}`}
                   </span>
                 </div>
                 <div className="flex justify-between items-center pt-3 mt-3 border-t border-gray-200">
@@ -451,12 +471,16 @@ const Checkout = () => {
                     placeholder="Add any special instructions for your order."
                   />
                 </section>
-                <div className="mt-4">
+                  <div className="mt-4">
                   <button
                     type="button"
-                    className="w-full py-3 font-normal text-white transition rounded-md bg-neutral-700 hover:bg-neutral-800"
+                    className={`w-full py-3 font-normal text-white transition rounded-md ${submitting ? 'bg-neutral-400 cursor-not-allowed' : 'bg-neutral-700 hover:bg-neutral-800'}`}
                     onClick={async (e) => {
                       e.preventDefault();
+                      if (submitting) return;
+                      setSubmitting(true);
+                      // show loading toast on top
+                      const loadingId = addToast("Placing order...", "info", 0, "top");
                       // Gather all form data using correct name attributes
                       const form = e.target.form;
                       const contact = {
@@ -477,81 +501,92 @@ const Checkout = () => {
                       const payment = {
                         method: selectedPayment,
                       };
-                      const orderInfo = {
-                        cartItems,
-                        contact,
-                        shipping,
-                        payment,
-                      };
+                      const items = cartItems.map(i => ({ productId: i.id || i._id || i.productId, quantity: i.quantity }));
+                      const orderDraft = { items, contact, shipping, payment };
 
                       const specialInstructions = form["special_notes"].value;
-                      localStorage.setItem("orderInfo", JSON.stringify(orderInfo));
+                      // create or reuse an idempotency key for this checkout attempt
+                      const idKeyStorage = localStorage.getItem('checkoutId');
+                      const idempotencyKey = idKeyStorage || `${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
+                      try { localStorage.setItem('checkoutId', idempotencyKey); } catch(e) {}
+
+                      // store a temporary client-side draft (server will return canonical order on success)
+                      try { localStorage.setItem("orderInfo", JSON.stringify(orderDraft)); } catch(e) {}
 
                       // 1. Send order data to database
                       try {
-                        // Replace 'YOUR_DATABASE_URL' with your actual endpoint
                         const dbResponse = await fetch(`${api_url}/api/orders`, {
                           method: "POST",
                           headers: {
                             "Content-Type": "application/json",
+                            "Idempotency-Key": idempotencyKey
                           },
                           body: JSON.stringify({
+                            items,
                             contact,
                             shipping,
                             payment,
-                            cartItems,
-                            subtotal,
-                            shipping,
-                            total,
-                            shippingFee: 50,
                             specialInstructions,
+                            idempotencyKey
                           }),
                         });
                         const dbResult = await dbResponse.json();
+
                         if (!dbResult.success) {
-                          alert("Order could not be saved. Please try again.");
+                          // remove loading toast
+                          removeToast(loadingId);
+                          addToast(dbResult.message || "Order could not be saved. Please try again.", "error", 3000, "top");
+                          setSubmitting(false);
                           return;
                         }
-                        // 2. Send confirmation email
-                        try {
-                          const response = await fetch(
-                            `${api_url}/send-email`,
-                            {
-                              method: "POST",
-                              headers: {
-                                "Content-Type": "application/json",
-                              },
-                              body: JSON.stringify({
-                                contact,
-                                shipping,
-                                payment,
-                                cartItems,
-                                subtotal,
-                                shipping,
-                                total,
-                                shippingFee: 50,
-                                specialInstructions,
-                              }),
-                            }
-                          );
-                          const result = await response.json();
-                          if (!result.success) {
-                            // email send failed; notify user
-                            alert("Email could not be sent, but your order was saved.");
-                          }
-                        } catch (err) {
-                          // fetch error when sending confirmation email
-                          alert("Something went wrong when sending the confirmation email.");
+
+                        // Ensure server returned canonical order before proceeding
+                        if (!dbResult.order) {
+                          removeToast(loadingId);
+                          addToast("Order saved but server did not return canonical order. Please contact support.", "error", 5000, "top");
+                          setSubmitting(false);
+                          return;
                         }
+
+                        // Clear cart after successful order save so UI and storage stay in sync
+                        try { localStorage.removeItem("cart"); } catch (e) {}
+                        setCartItems([]);
+                        // notify other parts of the app (Header listens for this)
+                        window.dispatchEvent(new Event("cartUpdated"));
+
+                        // Save server canonical order response (replace local draft) and persist orderId
+                        try {
+                          if (dbResult.order) {
+                            localStorage.setItem('orderInfo', JSON.stringify(dbResult.order));
+                            const oid = dbResult.order._id || dbResult.order.id || dbResult.order.orderId;
+                            if (oid) {
+                              try { localStorage.setItem('orderId', oid); } catch(e) {}
+                            }
+                            // Clear the checkout id so subsequent checkouts generate a fresh id
+                            try { localStorage.removeItem('checkoutId'); } catch(e) {}
+                          }
+                        } catch(e) {
+                          // ignore storage errors
+                        }
+
+                        // remove loading and navigate to summary passing toast + orderId via state
+                        removeToast(loadingId);
                         window.scrollTo(0, 0);
-                        navigate("/order-summary");
+                        setSubmitting(false);
+                        const navState = { toast: { message: "Order placed successfully", type: "success", duration: 4000, position: "top" } };
+                        if (dbResult.order) {
+                          navState.orderId = dbResult.order._id || dbResult.order.id || dbResult.order.orderId;
+                        }
+                        navigate("/order-summary", { state: navState });
                       } catch (err) {
                         // database/save error
-                        alert("Something went wrong when saving your order. Please try again.");
+                        removeToast(loadingId);
+                        addToast("Something went wrong when saving your order. Please try again.", "error", 4000, "top");
+                        setSubmitting(false);
                       }
                     }}
                   >
-                    Place order
+                    {submitting ? 'Placing order...' : 'Place order'}
                   </button>
                 </div>
               </section>

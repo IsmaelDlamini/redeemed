@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 // removed unused social icons
 import { CiSearch } from "react-icons/ci";
 import heroSection from "../assets/Group_3.jpg";
+import HeroCarousel from '../components/HeroCarousel';
 
 import { GoArrowUpRight } from "react-icons/go";
 import Stars from "../components/Stars";
@@ -14,13 +15,18 @@ import categoryLadies from "../assets/category_ladies.jpg";
 import categoryMen from "../assets/category_men.jpg";
 import categoryCaps from "../assets/category_caps.jpg";
 import axios from "axios";
+import getApiUrl from "../lib/api";
+
+import image_1 from "../assets/image_1.jpg";
+import image_2 from "../assets/image_2.jpg";
+import image_3 from "../assets/image_3.jpg";
+import image_4 from "../assets/image_4.jpg";
+import image_5 from "../assets/image_5.jpg";
+
 
 const Home = () => {
-  
-  const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "DEVELOPMENT"
-      ? import.meta.env.VITE_API_URL_LOCAL
-      : import.meta.env.VITE_API_URL;
+
+  const api_url = getApiUrl();
 
   const categories = [
     {
@@ -160,9 +166,13 @@ const Home = () => {
                 </div>
 
                 <div className="md:col-span-6">
-                  <div className="rounded-xl overflow-hidden shadow-lg">
-                    <img src={heroSection} alt="Hero" className="object-cover w-full h-60 md:h-[420px]" />
-                  </div>
+                  <HeroCarousel images={[
+                    { type: 'img', src: image_1 },
+                    { type: 'img', src: image_2},
+                    { type: 'img', src: image_3 },
+                    { type: 'img ', src: image_4 },
+                    { type: 'img', src: image_5}
+                  ]} />
                 </div>
               </div>
             </div>

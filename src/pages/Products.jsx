@@ -16,6 +16,7 @@ import product_ladies_shirt from "../assets/product_ladies_shirt.png";
 import product_shirt from "../assets/product_shirt.png";
 import product_shirts from "../assets/product_shirts.png";
 import product_trackpants from "../assets/product_trackpants.png";
+import getApiUrl from "../lib/api";
 
 const Products = () => {
   const [serverProducts, setServerProducts] = useState([]);
@@ -53,10 +54,7 @@ const Products = () => {
   
 
   // API URL
-  const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "DEVELOPMENT"
-      ? import.meta.env.VITE_API_URL_LOCAL
-      : import.meta.env.VITE_API_URL;
+  const api_url = getApiUrl();
 
   // Fetch products from server
   useEffect(() => {

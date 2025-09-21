@@ -23,6 +23,7 @@ import { useEffect } from "react";
 import "../css/global.css";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
+import getApiUrl from "../lib/api";
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -51,10 +52,7 @@ const product = () => {
     setNewReview({ name: "", rating: 5, comment: "" });
   };
 
-   const api_url =
-    import.meta.env.VITE_ENVIRONMENT == "DEVELOPMENT"
-      ? import.meta.env.VITE_API_URL_LOCAL
-      : import.meta.env.VITE_API_URL;
+  const api_url = getApiUrl();
 
       const [serverProducts, setServerProducts] = useState([]);
 
@@ -381,7 +379,7 @@ const product = () => {
                     d="M9 17v-2a2 2 0 012-2h6a2 2 0 012 2v2m-2 4h-8a2 2 0 01-2-2V7a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2z"
                   />
                 </svg>
-                <span>Free delivery on orders over R200</span>
+                <span>Free delivery on orders over R500</span>
               </div>
               <div className="flex items-center gap-2 mt-1 text-sm text-gray-700">
                 <svg

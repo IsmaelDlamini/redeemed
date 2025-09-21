@@ -37,7 +37,7 @@ const Cart = () => {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const shipping = subtotal > 200 ? 0 : 50;
+  const shipping = subtotal > 500 ? 0 : 100;
   const total = subtotal + shipping;
 
   return (
@@ -51,7 +51,7 @@ const Cart = () => {
           </h1>
 
           <p className="mx-auto mb-20 font-light text-neutral-500 w-fit font-Raleway">
-            You are eligible for free nationwide shipping.
+            Delivery is R100. Orders over R500 qualify for free delivery.
           </p>
 
           {cartItems.length === 0 ? (
@@ -188,7 +188,7 @@ const Cart = () => {
                     </div>
                     {shipping > 0 && (
                       <p className="mt-2 text-sm text-nuetral-700">
-                        Add R{(200 - subtotal).toFixed(2)} more to get free
+                        Add R{(500 - subtotal).toFixed(2)} more to get free
                         shipping
                       </p>
                     )}

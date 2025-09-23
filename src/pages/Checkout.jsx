@@ -30,7 +30,7 @@ const Checkout = () => {
 
   const api_url = getApiUrl();
 
-  const shippingCost = subtotal > 500 ? 0 : 100;
+  const shippingCost = subtotal > 499 ? 0 : 100;
   const total = subtotal + shippingCost;
 
   const [toasts, setToasts] = useState([]);

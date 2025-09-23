@@ -113,12 +113,19 @@ const product = () => {
     }
     setErrorMsg("");
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
-    const existing = cart.find(
-      (item) =>
-        item.id === serverProductDetails.id &&
-        item.size === selectedSize &&
-        item.color === selectedColor
-    );
+    // Normalize product id and option strings to avoid false matches (trim/case)
+    const productId = serverProductDetails._id || serverProductDetails.id || serverProductDetails.productId || null;
+    const norm = (v) => (v === null || typeof v === 'undefined') ? '' : String(v).trim().toLowerCase();
+    const targetSize = norm(selectedSize);
+    const targetColor = norm(selectedColor);
+
+    const existing = cart.find((item) => {
+      const itemPid = item.productId || item._id || item.id;
+      const itemSize = norm(item.size);
+      const itemColor = norm(item.color);
+      return String(itemPid) === String(productId) && itemSize === targetSize && itemColor === targetColor;
+    });
+
     if (existing) {
       setCartPopupMsg("This item is already in your cart.");
       // show info toast
@@ -128,12 +135,19 @@ const product = () => {
         { id, message: "This item is already in your cart.", type: "info" },
       ]);
     } else {
-      cart.push({
+      // Create a cart entry snapshot that includes productId and normalized options
+      const cartEntry = {
+        // keep old id property for existing code compatibility
+        id: productId,
+        productId: productId,
+        cartItemId: `${productId}::${targetSize}::${targetColor}::${Date.now()}`,
         ...serverProductDetails,
         quantity: 1,
         size: selectedSize,
         color: selectedColor,
-      });
+      };
+
+      cart.push(cartEntry);
       localStorage.setItem("cart", JSON.stringify(cart));
       // Dispatch a custom event so Header updates live
       window.dispatchEvent(new Event("cartUpdated"));

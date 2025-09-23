@@ -23,14 +23,22 @@ const Cart = () => {
     if (newQuantity < 1) return;
     setCartItems(
       cartItems.map((item) =>
-        item.id === id ? { ...item, quantity: newQuantity } : item
+        // support both cartItemId and legacy id keys
+        (item.cartItemId === id || item.id === id || item.productId === id)
+          ? { ...item, quantity: newQuantity }
+          : item
       )
     );
   };
 
   // Remove item by id, size, and color (so only the exact variant is removed)
   const removeItem = (id, size, color) => {
-    setCartItems(cartItems.filter((item) => !(item.id === id && item.size === size && item.color === color)));
+    setCartItems(cartItems.filter((item) => {
+      // if cartItemId passed through, compare that first
+      if (item.cartItemId && item.cartItemId === id) return false;
+      const itemPid = item.productId || item._id || item.id;
+      return !(String(itemPid) === String(id) && String(item.size) === String(size) && String(item.color) === String(color));
+    }));
   };
 
   const subtotal = cartItems.reduce(
@@ -78,7 +86,7 @@ const Cart = () => {
                 <div className="divide-y divide-gray-100">
                   {cartItems.map((item, idx) => (
                     <div
-                      key={item._id || item.id || idx}
+                      key={item.cartItemId || item._id || item.id || idx}
                       className="flex flex-col items-center gap-4 py-3 sm:flex-row"
                     >
                       <Link to={`/product/${item.slug || item.id}`} state={{productId: item._id}} className="shrink-0">
@@ -128,7 +136,7 @@ const Cart = () => {
                         R{(item.price * item.quantity).toFixed(2)}
                       </div>
                       <button
-                        onClick={() => removeItem(item.id, item.size, item.color)}
+                        onClick={() => removeItem(item.cartItemId || item.id || item.productId, item.size, item.color)}
                         className="ml-2 text-gray-400 hover:text-neutral-400"
                         title="Remove"
                       >

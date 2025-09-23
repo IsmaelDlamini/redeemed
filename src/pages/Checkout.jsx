@@ -501,7 +501,15 @@ const Checkout = () => {
                       const payment = {
                         method: selectedPayment,
                       };
-                      const items = cartItems.map(i => ({ productId: i.id || i._id || i.productId, quantity: i.quantity }));
+                      // Include selected options (size, color) and a small snapshot (name, image)
+                      const items = cartItems.map(i => ({
+                        productId: i.id || i._id || i.productId,
+                        quantity: i.quantity,
+                        size: i.size || null,
+                        color: i.color || null,
+                        name: i.name || null,
+                        image: (i.images && i.images[0]) || i.image || null,
+                      }));
                       const orderDraft = { items, contact, shipping, payment };
 
                       const specialInstructions = form["special_notes"].value;
@@ -512,6 +520,19 @@ const Checkout = () => {
 
                       // store a temporary client-side draft (server will return canonical order on success)
                       try { localStorage.setItem("orderInfo", JSON.stringify(orderDraft)); } catch(e) {}
+
+                      // DEBUG: log the payload so you can verify in browser console before the network request
+                      try {
+                        // eslint-disable-next-line no-console
+                        console.log("Placing order payload:", {
+                          items,
+                          contact,
+                          shipping,
+                          payment,
+                          specialInstructions,
+                          idempotencyKey,
+                        });
+                      } catch (e) {}
 
                       // 1. Send order data to database
                       try {

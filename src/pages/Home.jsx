@@ -83,7 +83,16 @@ const Home = () => {
     const fetchProducts = async () => {
       try {
         const response = await axios.get(`${api_url}/api/products`);
-        setServerProducts(response.data);
+        // Normalize response: some APIs return { products: [...] } or an array directly.
+        const payload = response.data;
+        if (Array.isArray(payload)) {
+          setServerProducts(payload);
+        } else if (payload && Array.isArray(payload.products)) {
+          setServerProducts(payload.products);
+        } else {
+          // Fallback: empty array to avoid runtime errors when rendering
+          setServerProducts([]);
+        }
         // Fetched products successfully
       } catch (error) {
         // Handle fetch error (consider showing UI feedback)
@@ -230,13 +239,13 @@ const Home = () => {
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 px-2">
-              {serverProducts.length === 0
-                ? Array(8)
-                    .fill(0)
-                    .map((_, i) => (
-                      <div key={i} className="rounded-xl bg-white shadow-sm p-4 animate-pulse" />
-                    ))
-                : serverProducts.slice(0, 4).map((product) => {
+              {(!Array.isArray(serverProducts) || serverProducts.length === 0)
+                  ? Array(8)
+                      .fill(0)
+                      .map((_, i) => (
+                        <div key={i} className="rounded-xl bg-white shadow-sm p-4 animate-pulse" />
+                      ))
+                  : serverProducts.slice(0, 4).map((product) => {
                     const img = product.images && product.images.length ? product.images[0] : null;
                     const rating = product.rating?.average ?? 0;
                     return (

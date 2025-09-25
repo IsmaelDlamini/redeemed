@@ -29,75 +29,44 @@ const SettingsAdmin = () => {
   const removeToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("siteSettings") || "null");
-
-      if (saved) {
-        setFreeShippingThreshold(saved.freeShippingThreshold ?? 200);
-        setContactEmail(saved.contactEmail || "");
-        setHeroImages(saved.heroImages || []);
-      }
-
-      // attempt to load from server
-      (async () => {
-        try {
-          const api_url = getApiUrl();
-          const res = await axios.get(`${api_url}/api/settings`);
-          const server = res.data || {};
-          if (server) {
-            // prefer server values, but fall back to saved then defaults
-            setFreeShippingThreshold(server.freeShippingThreshold ?? (saved && saved.freeShippingThreshold) ?? 200);
-            setContactEmail(server.contactEmail || (saved && saved.contactEmail) || defaultSite.email || "");
-            setHeroImages(server.heroImages || (saved && saved.heroImages) || []);
-            setEmail(server.email || (saved && saved.email) || defaultSite.email || "");
-            setPhone(server.phone || (saved && saved.phone) || defaultSite.phone || "");
-            setWhatsappInternational(server.whatsappInternational || (saved && saved.whatsappInternational) || defaultSite.whatsappInternational || "");
-            setWhatsappUrl(server.whatsappUrl || (saved && saved.whatsappUrl) || defaultSite.whatsappUrl || "");
-            setInstagramUrl(server.instagramUrl || (saved && saved.instagramUrl) || defaultSite.instagramUrl || "");
-            setFacebookUrl(server.facebookUrl || (saved && saved.facebookUrl) || defaultSite.facebookUrl || "");
-            setDeliveryMessage(server.deliveryMessage || (saved && saved.deliveryMessage) || defaultSite.deliveryMessage || "");
-            setDeliveryThreshold(server.deliveryThreshold ?? (saved && saved.deliveryThreshold) ?? defaultSite.deliveryThreshold ?? 0);
-            setDeliveryFee(server.deliveryFee ?? (saved && saved.deliveryFee) ?? defaultSite.deliveryFee ?? 0);
-          }
-        } catch (err) {
-          // ignore - server optional
+    // load settings from server only
+    (async () => {
+      try {
+        const api_url = getApiUrl();
+        const res = await axios.get(`${api_url}/api/settings`);
+        const server = res.data || {};
+        if (server) {
+          setFreeShippingThreshold(server.freeShippingThreshold ?? 200);
+          setContactEmail(server.contactEmail || "");
+          setHeroImages(server.heroImages || []);
+          setEmail(server.email || defaultSite.email || "");
+          setPhone(server.phone || defaultSite.phone || "");
+          setWhatsappInternational(server.whatsappInternational || defaultSite.whatsappInternational || "");
+          setWhatsappUrl(server.whatsappUrl || defaultSite.whatsappUrl || "");
+          setInstagramUrl(server.instagramUrl || defaultSite.instagramUrl || "");
+          setFacebookUrl(server.facebookUrl || defaultSite.facebookUrl || "");
+          setDeliveryMessage(server.deliveryMessage || defaultSite.deliveryMessage || "");
+          setDeliveryThreshold(server.deliveryThreshold ?? defaultSite.deliveryThreshold ?? 0);
+          setDeliveryFee(server.deliveryFee ?? defaultSite.deliveryFee ?? 0);
         }
-      })();
-    } catch (err) {
-      // ignore
-    }
+      } catch (err) {
+        // ignore - server optional
+      }
+    })();
   }, []);
 
-  // persist heroImages (and minimal siteSettings) to localStorage as they change
-  useEffect(() => {
-    try {
-      const cur = JSON.parse(localStorage.getItem('siteSettings') || 'null') || {};
-      const next = {
-        ...cur,
-        heroImages,
-        freeShippingThreshold,
-        contactEmail,
-        email,
-        phone,
-        whatsappInternational,
-        whatsappUrl,
-        instagramUrl,
-        facebookUrl,
-        deliveryMessage,
-        deliveryThreshold,
-        deliveryFee,
-      };
-      localStorage.setItem('siteSettings', JSON.stringify(next));
-    } catch (e) {
-      // ignore
-    }
-  }, [heroImages, freeShippingThreshold, contactEmail, email, phone, whatsappInternational, whatsappUrl, instagramUrl, facebookUrl, deliveryMessage, deliveryThreshold, deliveryFee]);
+  // no localStorage persistence — rely on server only
 
   const saveSettings = async () => {
     const payload = {
       freeShippingThreshold,
       contactEmail,
-      heroImages,
+      // normalize heroImages to strings
+      heroImages: (heroImages || []).map((u) => {
+        if (!u) return null;
+        if (typeof u === 'string') return u;
+        return u.secure_url || u.secureUrl || u.url || u.src || null;
+      }).filter(Boolean),
       // site.js fields
       email,
       phone,
@@ -111,15 +80,8 @@ const SettingsAdmin = () => {
     };
     setSaving(true);
     try {
-      localStorage.setItem("siteSettings", JSON.stringify(payload));
-      // optionally push to API if available
       const api_url = getApiUrl();
-      try {
-        // upsert via POST/PUT to /api/settings
-        await axios.post(`${api_url}/api/settings`, payload);
-      } catch (err) {
-        // API may not exist; ignore for now
-      }
+      await axios.post(`${api_url}/api/settings`, payload);
       addToast("Settings saved", "success");
     } catch (err) {
       addToast("Could not save settings", "error");
@@ -273,7 +235,6 @@ const SettingsAdmin = () => {
       <div className="mt-4 flex items-center gap-3">
         <button onClick={saveSettings} disabled={saving} className="px-4 py-2 bg-neutral-900 text-white rounded">Save settings</button>
         <button onClick={() => {
-          localStorage.removeItem("siteSettings");
           setFreeShippingThreshold(200);
           setContactEmail("");
           setEmail(defaultSite.email || "");

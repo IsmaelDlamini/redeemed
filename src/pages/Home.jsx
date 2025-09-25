@@ -123,23 +123,19 @@ const Home = () => {
         const res = await axios.get(`${api_url}/api/settings`);
         const settings = res.data || {};
         if (Array.isArray(settings.heroImages) && settings.heroImages.length) {
-          const imgs = settings.heroImages.filter(Boolean);
+          const imgs = settings.heroImages
+            .map((u) => {
+              if (!u) return null;
+              if (typeof u === 'string') return u;
+              // handle objects returned by some APIs
+              return u.secure_url || u.secureUrl || u.url || u.src || null;
+            })
+            .filter(Boolean);
           if (imgs.length && mounted) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
           return;
         }
       } catch (err) {
-        // ignore, we'll try localStorage
-      }
-
-      try {
-        const saved = JSON.parse(localStorage.getItem('siteSettings') || 'null');
-        if (saved && Array.isArray(saved.heroImages) && saved.heroImages.length) {
-          const imgs = saved.heroImages.filter(Boolean);
-          if (imgs.length && mounted) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
-          return;
-        }
-      } catch (e) {
-        // ignore
+        // ignore - if server fetch fails we simply won't show hero slides
       }
 
       // If neither server nor localStorage provide hero images, leave heroSlides empty
@@ -149,18 +145,7 @@ const Home = () => {
     return () => { mounted = false; };
   }, [api_url]);
 
-  // dev helper to re-fetch hero settings from server
-  const reloadHeroFromServer = async () => {
-    try {
-      const res = await axios.get(`${api_url}/api/settings`);
-      const settings = res.data || {};
-      const imgs = (Array.isArray(settings.heroImages) ? settings.heroImages.filter(Boolean) : []);
-      console.debug('reloadHeroFromServer ->', imgs);
-      if (imgs.length) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
-    } catch (e) {
-      console.error('reloadHeroFromServer error', e);
-    }
-  };
+  // helper removed: rely on server-only settings
 
   return (
     <>

@@ -24,7 +24,7 @@ import "../css/global.css";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import getApiUrl from "../lib/api";
-import { Helmet } from "react-helmet-async";
+// Helmet removed: metadata is now managed in index.html or server-side
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -183,29 +183,7 @@ const product = () => {
   return (
     <>
 
-      <Helmet>
-        <title>{serverProductDetails ? `${serverProductDetails.name} | Redeemed Empire Store` : 'Product | Redeemed Empire Store'}</title>
-        <meta property="og:title" content={serverProductDetails?.name || ''} />
-        <meta property="og:description" content={serverProductDetails?.short_description || ''} />
-        <meta property="og:image" content={serverProductDetails?.images?.[0] || ''} />
-        <meta
-          property="og:url"
-          content={
-            typeof window !== 'undefined'
-              ? serverProductDetails?.slug
-                ? `${window.location.origin}/product/${serverProductDetails.slug}`
-                : window.location.href
-              : ''
-          }
-        />
-        <meta property="og:type" content="product" />
-
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={serverProductDetails?.name || ''} />
-        <meta name="twitter:description" content={serverProductDetails?.short_description || ''} />
-        <meta name="twitter:image" content={serverProductDetails?.images?.[0] || ''} />
-      </Helmet>
+      {/* Helmet removed: metadata is now managed in index.html or server-side */}
 
    
       <Header />

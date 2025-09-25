@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Helmet } from 'react-helmet-async';
+// Helmet removed: metadata is now managed in index.html or server-side
 // removed unused social icons
 import { CiSearch } from "react-icons/ci";
 import heroSection from "../assets/Group_3.jpg";
@@ -110,18 +110,7 @@ const Home = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Redemed Empire Store</title>
-        <meta property="og:title" content="Redemed Empire Store" />
-        <meta property="og:description" content="Shop premium fashion & lifestyle products at Redemeed Empire Store." />
-        <meta property="og:image" content="https://res.cloudinary.com/dkflbrtxw/image/upload/v1758701179/image_mjdrrh.jpg" />
-        <meta property="og:url" content="https://www.redemeed-empire-store.co.za" />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Redemeed Empire Store" />
-        <meta name="twitter:description" content="Shop premium fashion & lifestyle products at Redemeed Empire Store." />
-        <meta name="twitter:image" content="https://res.cloudinary.com/youraccount/image/upload/v1234567890/preview-image.jpg" />
-      </Helmet>
+        {/* Helmet removed: metadata is now managed in index.html or server-side */}
       <Header />
 
       <div className="bg-white overflow-hidden">

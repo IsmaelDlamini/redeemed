@@ -1,8 +1,8 @@
-
 on: 
   push:
     branches:
-      - master
+      - master  # Make sure this matches your actual branch name
+
 name: 🚀 Deploy website on push to cpanel
 
 jobs:
@@ -12,6 +12,14 @@ jobs:
     steps:
     - name: 🚚 Get latest code
       uses: actions/checkout@v3
+
+    - name: Cache Node.js modules
+      uses: actions/cache@v3
+      with:
+        path: ~/.npm
+        key: ${{ runner.os }}-node-modules-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-node-modules-
 
     - name: Use Node.js 20
       uses: actions/setup-node@v2
@@ -31,3 +39,5 @@ jobs:
         password: ${{ secrets.FTP_PASSWORD }}
         protocol: ${{ secrets.FTP_PROTOCOL }}
         local-dir: ./dist/
+        server-dir: /domains/redemeed-empire-store.co.za/public_html/
+  # Make sure this points to your correct build folder

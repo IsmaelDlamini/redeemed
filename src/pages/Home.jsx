@@ -117,6 +117,42 @@ const Home = () => {
     { type: "video", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" },
   ];
 
+  // Hero slides: attempt server settings -> localStorage -> bundled defaults
+  const bundledSlides = [image_1, image_2, image_3, image_4, image_5].map(src => ({ type: 'img', src }));
+  const [heroSlides, setHeroSlides] = useState(bundledSlides);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        const res = await axios.get(`${api_url}/api/settings`);
+        const settings = res.data || {};
+        if (Array.isArray(settings.heroImages) && settings.heroImages.length) {
+          if (mounted) setHeroSlides(settings.heroImages.map(u => ({ type: 'img', src: u })));
+          return;
+        }
+      } catch (err) {
+        // ignore, we'll try localStorage
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('siteSettings') || 'null');
+        if (saved && Array.isArray(saved.heroImages) && saved.heroImages.length) {
+          if (mounted) setHeroSlides(saved.heroImages.map(u => ({ type: 'img', src: u })));
+          return;
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      if (mounted) setHeroSlides(bundledSlides);
+    };
+
+    load();
+    return () => { mounted = false; };
+  }, [api_url]);
+
   return (
     <>
         {/* Helmet removed: metadata is now managed in index.html or server-side */}
@@ -171,19 +207,14 @@ const Home = () => {
                     <Link to="/products" className="text-neutral-900 inline-flex items-center gap-2 font-medium">
                       Browse all
                       <GoArrowUpRight className="text-sm" />
+                    
                     </Link>
                     <Link to="/products?category=ladies" className="text-sm px-3 py-2 bg-white border rounded">Shop Ladies</Link>
                   </div>
                 </div>
 
                 <div className="md:col-span-6">
-                  <HeroCarousel images={[
-                    { type: 'img', src: image_1 },
-                    { type: 'img', src: image_2 },
-                    { type: 'img', src: image_3 },
-                    { type: 'img', src: image_4 },
-                    { type: 'img', src: image_5 }
-                  ]} />
+                  <HeroCarousel images={heroSlides} />
                 </div>
               </div>
             </div>
@@ -225,88 +256,49 @@ const Home = () => {
 
 
 <section className="w-full py-10 mt-10 md:mt-15">
-          <div className="w-full max-w-[1000px] mx-auto px-2 md:px-0 ">
-            <h2 className="text-xl font-normal text-center md:text-2xl font-Raleway">
-              FEATURED PRODUCTS
-              <span className="block h-[2px] w-[30%] md:w-[10%] bg-black mt-2 mx-auto"></span>
-            </h2>
+  <div className="w-full max-w-[1000px] mx-auto px-2 md:px-0 ">
+    <h2 className="text-xl font-normal text-center md:text-2xl font-Raleway">
+      FEATURED PRODUCTS
+      <span className="block h-[2px] w-[30%] md:w-[10%] bg-black mt-2 mx-auto"></span>
+    </h2>
 
-            <p className="text-sm md:text-base font-PlusJakarta font-thin text-center mb-8 md:mb-15 w-full md:w-[90%] mx-auto mt-6 md:mt-10">
-              Discover our exclusive collection of featured products that are
-              trending this season. From stylish apparel to trendy accessories,
-              we have something for everyone. Shop now and elevate your fashion
-              game!
-            </p>
+    {/* <div className="mt-6">
+      <HeroCarousel images={heroSlides} />
+    </div> */}
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 px-2">
-              {(!Array.isArray(serverProducts) || serverProducts.length === 0)
-                  ? Array(8)
-                      .fill(0)
-                      .map((_, i) => (
-                        <div key={i} className="rounded-xl bg-white shadow-sm p-4 animate-pulse" />
-                      ))
-                  : serverProducts.slice(0, 4).map((product) => {
-                    const img = product.images && product.images.length ? product.images[0] : null;
-                    const rating = product.rating?.average ?? 0;
-                    return (
-                      <article key={product._id} className="bg-white rounded-xl shadow-sm overflow-hidden group hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200">
-                        <div className="relative">
-                          <Link to={`/product/${product.slug}`} state={{ productId: product._id }} className="block">
-                            <div className="w-full h-56 md:h-48 lg:h-56 bg-neutral-100 flex items-center justify-center overflow-hidden">
-                              {img ? (
-                                <img src={img} alt={product.name} className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105" />
-                              ) : (
-                                <div className="text-neutral-400">No image</div>
-                              )}
-                            </div>
-                          </Link>
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+      {(!Array.isArray(serverProducts) || serverProducts.length === 0)
+        ? Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="rounded-xl bg-white shadow-sm p-4 animate-pulse" />
+          ))
+        : serverProducts.slice(0, 4).map((product) => (
+            <article key={product._id} className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <Link to={`/product/${product.slug}`} state={{ productId: product._id }} className="block">
+                <div className="w-full h-44 bg-neutral-100 flex items-center justify-center overflow-hidden">
+                  {product.images && product.images.length ? (
+                    <img src={product.images[0]} alt={product.name} className="object-cover w-full h-full" />
+                  ) : (
+                    <div className="text-neutral-400">No image</div>
+                  )}
+                </div>
+                <div className="p-4">
+                  <h3 className="text-sm font-semibold text-neutral-900">{product.name}</h3>
+                  <div className="text-sm text-neutral-700 mt-2">R{product.price}</div>
+                </div>
+              </Link>
+            </article>
+          ))}
+    </div>
 
-                          <div className="absolute top-3 left-3 bg-white/90 px-2 py-1 rounded-full text-xs font-medium">{product.brand ?? "Brand"}</div>
-                          <div className="absolute bottom-3 right-3 bg-neutral-900 text-white text-sm font-semibold px-3 py-1 rounded-full">R{product.price}</div>
-                          <button aria-label="add to favorites" className="absolute top-3 right-3 z-20 p-2 bg-white rounded-full shadow border border-neutral-200">
-                            <CiHeart className="text-lg text-neutral-700" />
-                          </button>
-                        </div>
-
-                        <div className="p-4">
-                          <h3 className="text-sm font-semibold line-clamp-2 text-neutral-900 mb-2">{product.name}</h3>
-                          {/* <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Stars rating={rating} />
-                              <span className="text-xs text-neutral-500">({product.numReviews ?? 0})</span>
-                            </div>
-                            {/* <div className="text-sm font-semibold text-neutral-900">R{product.price}</div> 
-                          </div> */}
-
-                          {/* <div className="mt-4 flex items-center gap-2">
-                            <Link to={`/product/${product.slug}`} className="flex-1 text-center px-3 py-2 border border-neutral-300 rounded-full text-sm">View</Link>
-                            <button className="px-3 py-2 bg-neutral-900 text-white rounded-full text-sm inline-flex items-center gap-2">
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
-                                <circle cx="9" cy="20" r="1" />
-                                <circle cx="20" cy="20" r="1" />
-                              </svg>
-                              Add
-                            </button>
-                          </div> */}
-                        </div>
-                      </article>
-                    );
-                  })}
-            </div>
-          </div>
-
-           <div className="text-center mt-14">
-            <Link to="/products" onClick={() => window.scrollTo(0, 0)}>
-              <button className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-neutral-900 to-neutral-700 text-white rounded-full shadow-lg hover:translate-y-[-2px] transform transition-all duration-200 font-medium">
-                View all products
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </button>
-            </Link>
-          </div>
-        </section>
+    <div className="text-center mt-14">
+      <Link to="/products" onClick={() => window.scrollTo(0, 0)}>
+        <button className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-neutral-900 to-neutral-700 text-white rounded-full shadow-lg transform transition-all duration-200 font-medium">
+          View all products
+        </button>
+      </Link>
+    </div>
+  </div>
+</section>
 
 
         <section className="bg-neutral-50 py-10">

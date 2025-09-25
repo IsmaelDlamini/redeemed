@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Toast from "../../components/Toast";
 import ConfirmModal from "../../components/ConfirmModal";
-import site from "../../config/site";
+import { useSiteSettings } from '../../lib/siteSettings';
 import getApiUrl from '../../lib/api';
 
 const emptyForm = {

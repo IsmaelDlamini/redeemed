@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { RiArrowLeftSLine, RiArrowRightSLine } from 'react-icons/ri';
 
-const HeroCarousel = ({ images = [] , interval = 4000 }) => {
+const HeroCarousel = ({ images = [] , interval = 1000 }) => {
   const [index, setIndex] = useState(0);
   const timerRef = useRef(null);
   const containerRef = useRef(null);

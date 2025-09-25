@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { RiInstagramFill } from "react-icons/ri";
 import { RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook } from "react-icons/fa";
-import site from "../config/site";
+import { useSiteSettings } from "../lib/siteSettings";
 
 const Footer = () => {
+  const site = useSiteSettings();
+
   return (
     <>
       <footer className="mt-20 text-neutral-900 bg-gradient-to-tr from-white to-slate-50 border-t">

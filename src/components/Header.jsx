@@ -3,7 +3,7 @@ import { IoLocationSharp } from "react-icons/io5";
 import { FiTruck } from "react-icons/fi";
 import { RiInstagramFill, RiWhatsappFill } from "react-icons/ri";
 import { FaFacebook, FaRegUser, FaFire, FaMale, FaFemale } from "react-icons/fa";
-import site from "../config/site";
+import { useSiteSettings } from "../lib/siteSettings";
 import site_logo from "../assets/site_logo.png";
 import { CiSearch } from "react-icons/ci";
 import { MdOutlineShoppingCart } from "react-icons/md";
@@ -59,6 +59,8 @@ const Header = () => {
       document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
+
+  const site = useSiteSettings();
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">

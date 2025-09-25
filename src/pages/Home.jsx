@@ -18,11 +18,6 @@ import categoryCaps from "../assets/category_caps.jpg";
 import axios from "axios";
 import getApiUrl from "../lib/api";
 
-import image_1 from "../assets/image_1.jpg";
-import image_2 from "../assets/image_2.jpg";
-import image_3 from "../assets/image_3.jpg";
-import image_4 from "../assets/image_4.jpg";
-import image_5 from "../assets/image_5.jpg";
 
 
 const Home = () => {
@@ -117,9 +112,8 @@ const Home = () => {
     { type: "video", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" },
   ];
 
-  // Hero slides: attempt server settings -> localStorage -> bundled defaults
-  const bundledSlides = [image_1, image_2, image_3, image_4, image_5].map(src => ({ type: 'img', src }));
-  const [heroSlides, setHeroSlides] = useState(bundledSlides);
+  // Hero slides: use server/localStorage Cloudinary images only (no local bundled images)
+  const [heroSlides, setHeroSlides] = useState([]);
 
   useEffect(() => {
     let mounted = true;
@@ -129,7 +123,8 @@ const Home = () => {
         const res = await axios.get(`${api_url}/api/settings`);
         const settings = res.data || {};
         if (Array.isArray(settings.heroImages) && settings.heroImages.length) {
-          if (mounted) setHeroSlides(settings.heroImages.map(u => ({ type: 'img', src: u })));
+          const imgs = settings.heroImages.filter(Boolean);
+          if (imgs.length && mounted) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
           return;
         }
       } catch (err) {
@@ -139,19 +134,33 @@ const Home = () => {
       try {
         const saved = JSON.parse(localStorage.getItem('siteSettings') || 'null');
         if (saved && Array.isArray(saved.heroImages) && saved.heroImages.length) {
-          if (mounted) setHeroSlides(saved.heroImages.map(u => ({ type: 'img', src: u })));
+          const imgs = saved.heroImages.filter(Boolean);
+          if (imgs.length && mounted) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
           return;
         }
       } catch (e) {
         // ignore
       }
 
-      if (mounted) setHeroSlides(bundledSlides);
+      // If neither server nor localStorage provide hero images, leave heroSlides empty
     };
 
     load();
     return () => { mounted = false; };
   }, [api_url]);
+
+  // dev helper to re-fetch hero settings from server
+  const reloadHeroFromServer = async () => {
+    try {
+      const res = await axios.get(`${api_url}/api/settings`);
+      const settings = res.data || {};
+      const imgs = (Array.isArray(settings.heroImages) ? settings.heroImages.filter(Boolean) : []);
+      console.debug('reloadHeroFromServer ->', imgs);
+      if (imgs.length) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
+    } catch (e) {
+      console.error('reloadHeroFromServer error', e);
+    }
+  };
 
   return (
     <>
@@ -215,6 +224,7 @@ const Home = () => {
 
                 <div className="md:col-span-6">
                   <HeroCarousel images={heroSlides} />
+                  
                 </div>
               </div>
             </div>

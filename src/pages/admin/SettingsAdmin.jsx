@@ -68,6 +68,31 @@ const SettingsAdmin = () => {
     }
   }, []);
 
+  // persist heroImages (and minimal siteSettings) to localStorage as they change
+  useEffect(() => {
+    try {
+      const cur = JSON.parse(localStorage.getItem('siteSettings') || 'null') || {};
+      const next = {
+        ...cur,
+        heroImages,
+        freeShippingThreshold,
+        contactEmail,
+        email,
+        phone,
+        whatsappInternational,
+        whatsappUrl,
+        instagramUrl,
+        facebookUrl,
+        deliveryMessage,
+        deliveryThreshold,
+        deliveryFee,
+      };
+      localStorage.setItem('siteSettings', JSON.stringify(next));
+    } catch (e) {
+      // ignore
+    }
+  }, [heroImages, freeShippingThreshold, contactEmail, email, phone, whatsappInternational, whatsappUrl, instagramUrl, facebookUrl, deliveryMessage, deliveryThreshold, deliveryFee]);
+
   const saveSettings = async () => {
     const payload = {
       freeShippingThreshold,
@@ -123,13 +148,24 @@ const SettingsAdmin = () => {
     const arr = Array.from(files || []);
     if (arr.length === 0) return;
     for (const f of arr) {
+      // add a null placeholder so UI can show a loading block for this slot
+      setHeroImages((cur) => [...cur, null]);
       try {
-        // optimistic placeholder
-        setHeroImages((cur) => [...cur, '']);
         const url = await uploadToCloudinary(f);
-        setHeroImages((cur) => [...cur.filter(Boolean), url]);
+        // replace the first null placeholder with the uploaded url
+        setHeroImages((cur) => {
+          const idx = cur.indexOf(null);
+          if (idx === -1) return [...cur, url];
+          const copy = [...cur];
+          copy[idx] = url;
+          return copy;
+        });
+        addToast('Image uploaded', 'success', 2000);
+        // small debug log
+        // console.log('Uploaded to Cloudinary:', url);
       } catch (err) {
-        setHeroImages((cur) => cur.filter(Boolean));
+        // remove the placeholder we added
+        setHeroImages((cur) => cur.filter((x) => x !== null));
         addToast('Image upload failed: ' + err.message, 'error');
       }
     }

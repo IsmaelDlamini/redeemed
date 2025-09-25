@@ -1,7 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
+import placeholder from '../assets/site_logo.png';
 import { RiArrowLeftSLine, RiArrowRightSLine } from 'react-icons/ri';
 
-const HeroCarousel = ({ images = [] , interval = 1000 }) => {
+const HeroCarousel = ({ images = [] , interval = 4000 }) => {
+  // ...existing code...
   const [index, setIndex] = useState(0);
   const timerRef = useRef(null);
   const containerRef = useRef(null);
@@ -37,7 +39,15 @@ const HeroCarousel = ({ images = [] , interval = 1000 }) => {
           {img.type === 'video' ? (
             <video src={img.src} className="w-full h-full object-cover" autoPlay={i === index} muted loop playsInline />
           ) : (
-            <img src={img.src} alt={`slide-${i}`} className="w-full h-full object-cover" />
+            <img
+              src={img.src}
+              alt={`slide-${i}`}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                try { e.currentTarget.onerror = null; e.currentTarget.src = placeholder; } catch (err) {}
+              }}
+            />
           )}
         </div>
       ))}

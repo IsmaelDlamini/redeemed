@@ -123,15 +123,21 @@ const Home = () => {
         const res = await axios.get(`${api_url}/api/settings`);
         const settings = res.data || {};
         if (Array.isArray(settings.heroImages) && settings.heroImages.length) {
-          const imgs = settings.heroImages
+          const slides = settings.heroImages
             .map((u) => {
               if (!u) return null;
-              if (typeof u === 'string') return u;
+              if (typeof u === 'string') {
+                // detect video URLs by file extension
+                if (/(\.mp4|\.webm|\.ogg|\.mov|\.m4v)(\?|$)/i.test(u)) return { type: 'video', src: u };
+                return { type: 'img', src: u };
+              }
+              if (u.type === 'video' && u.src) return { type: 'video', src: u.src };
               // handle objects returned by some APIs
-              return u.secure_url || u.secureUrl || u.url || u.src || null;
+              const src = u.secure_url || u.secureUrl || u.url || u.src || null;
+              return src ? { type: 'img', src } : null;
             })
             .filter(Boolean);
-          if (imgs.length && mounted) setHeroSlides(imgs.map(u => ({ type: 'img', src: u })));
+          if (slides.length && mounted) setHeroSlides(slides);
           return;
         }
       } catch (err) {

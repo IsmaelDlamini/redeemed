@@ -61,11 +61,15 @@ const SettingsAdmin = () => {
     const payload = {
       freeShippingThreshold,
       contactEmail,
-      // normalize heroImages to strings
+      // keep heroImages as either strings (images) or objects { type: 'video', src }
       heroImages: (heroImages || []).map((u) => {
         if (!u) return null;
         if (typeof u === 'string') return u;
-        return u.secure_url || u.secureUrl || u.url || u.src || null;
+        // if it's already an object with type/src, keep it
+        if (u.type && u.src) return { type: u.type, src: u.src };
+        // otherwise try to extract a url
+        const src = u.secure_url || u.secureUrl || u.url || u.src || null;
+        return src ? src : null;
       }).filter(Boolean),
       // site.js fields
       email,
@@ -103,7 +107,7 @@ const SettingsAdmin = () => {
     const res = await fetch(url, { method: 'POST', body: fd });
     if (!res.ok) throw new Error('Upload failed');
     const data = await res.json();
-    return data.secure_url;
+    return data; // caller will pick secure_url or other fields and determine type
   };
 
   const handleHeroFiles = async (files) => {
@@ -113,22 +117,23 @@ const SettingsAdmin = () => {
       // add a null placeholder so UI can show a loading block for this slot
       setHeroImages((cur) => [...cur, null]);
       try {
-        const url = await uploadToCloudinary(f);
-        // replace the first null placeholder with the uploaded url
+        const data = await uploadToCloudinary(f);
+  const secure = data && (data.secure_url || data.secureUrl || data.url || data.src || null);
+  const payload = secure || null; // store URL string for both images and videos
+
+        // replace the first null placeholder with the uploaded url/object
         setHeroImages((cur) => {
           const idx = cur.indexOf(null);
-          if (idx === -1) return [...cur, url];
+          if (idx === -1) return [...cur, payload];
           const copy = [...cur];
-          copy[idx] = url;
+          copy[idx] = payload;
           return copy;
         });
-        addToast('Image uploaded', 'success', 2000);
-        // small debug log
-        // console.log('Uploaded to Cloudinary:', url);
+        addToast(isVideo ? 'Video uploaded' : 'Image uploaded', 'success', 2000);
       } catch (err) {
         // remove the placeholder we added
         setHeroImages((cur) => cur.filter((x) => x !== null));
-        addToast('Image upload failed: ' + err.message, 'error');
+        addToast('Upload failed: ' + err.message, 'error');
       }
     }
   };
@@ -192,7 +197,7 @@ const SettingsAdmin = () => {
         <div className="md:col-span-2">
           <label className="block text-sm font-medium">Hero images</label>
           <div className="mt-2">
-            <input type="file" multiple accept="image/*" onChange={(e) => handleHeroFiles(e.target.files)} />
+            <input type="file" multiple accept="image/*,video/*" onChange={(e) => handleHeroFiles(e.target.files)} />
             {!cloudName || !uploadPreset ? (
               <div className="text-xs text-yellow-600 mt-1">Cloudinary not configured — using embedded fallback.</div>
             ) : (
@@ -203,10 +208,22 @@ const SettingsAdmin = () => {
               {heroImages.map((img, idx) => (
                 <div key={idx} className="w-40 h-24 border rounded overflow-hidden relative">
                   {img ? (
-                    <>
-                      <img src={img} alt={`hero-${idx}`} className="w-full h-full object-cover" />
-                      <button onClick={() => removeHeroImage(idx)} className="absolute top-1 right-1 bg-white bg-opacity-70 rounded px-1 text-sm">×</button>
-                    </>
+                    typeof img === 'string' ? (
+                      // detect video by file extension
+                      (/(\.mp4|\.webm|\.ogg|\.mov|\.m4v)(\?|$)/i).test(img) ? (
+                        <>
+                          <video src={img} className="w-full h-full object-cover" muted loop playsInline />
+                          <button onClick={() => removeHeroImage(idx)} className="absolute top-1 right-1 bg-white bg-opacity-70 rounded px-1 text-sm">×</button>
+                        </>
+                      ) : (
+                        <>
+                          <img src={img} alt={`hero-${idx}`} className="w-full h-full object-cover" />
+                          <button onClick={() => removeHeroImage(idx)} className="absolute top-1 right-1 bg-white bg-opacity-70 rounded px-1 text-sm">×</button>
+                        </>
+                      )
+                    ) : (
+                      <div className="w-full h-full bg-gray-100 animate-pulse" />
+                    )
                   ) : (
                     <div className="w-full h-full bg-gray-100 animate-pulse" />
                   )}

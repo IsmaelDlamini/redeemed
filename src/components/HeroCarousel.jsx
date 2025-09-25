@@ -17,6 +17,8 @@ const HeroCarousel = ({ images = [], interval = 4000 }) => {
   const [index, setIndex] = useState(0);
   const timerRef = useRef(null);
   const containerRef = useRef(null);
+  // refs for rendered video elements so we can programmatically play/pause
+  const videoRefs = useRef([]);
 
   const stop = () => {
     if (timerRef.current) {
@@ -51,6 +53,33 @@ const HeroCarousel = ({ images = [], interval = 4000 }) => {
     timerRef.current = setTimeout(() => {
       setIndex((i) => (i + 1) % slides.length);
     }, interval);
+
+    // lazy-load: set src for active slide and next slide (to prefetch smoothly)
+    try {
+      slides.forEach((s, idx) => {
+        const el = videoRefs.current[idx];
+        if (!el) return;
+        // if this is active or next slide, ensure src is set
+        const shouldHaveSrc = idx === index || idx === ((index + 1) % slides.length);
+        const dataSrc = s && s.src ? s.src : null;
+        if (shouldHaveSrc && dataSrc) {
+          if (el.src !== dataSrc) {
+            try { el.src = dataSrc; el.load(); } catch (e) {}
+          }
+        } else {
+          // clear non-needed sources to avoid prefetch
+          try { if (el.src) { el.pause(); el.removeAttribute('src'); el.load(); } } catch (e) {}
+        }
+
+        // play active video, pause others
+        if (idx === index) {
+          try { el.muted = true; el.currentTime = 0; el.play().catch(() => {}); } catch (e) {}
+        } else {
+          try { el.pause(); } catch (e) {}
+        }
+      });
+    } catch (e) {}
+
     return () => stop();
   }, [index, slides.length, interval]);
 
@@ -64,7 +93,7 @@ const HeroCarousel = ({ images = [], interval = 4000 }) => {
       {slides.map((img, i) => (
         <div key={i} className={`absolute inset-0 transition-opacity duration-700 ${i === index ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}>
           {img.type === 'video' ? (
-            <video src={img.src} className="w-full h-full object-cover" autoPlay={i === index} muted loop playsInline />
+            <video ref={(el) => { videoRefs.current[i] = el; }} src={img.src} className="w-full h-full object-cover" muted loop playsInline />
           ) : (
             <img
               src={img.src}

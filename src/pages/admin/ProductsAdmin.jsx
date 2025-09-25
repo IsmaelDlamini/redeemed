@@ -3,6 +3,7 @@ import axios from "axios";
 import Toast from "../../components/Toast";
 import ConfirmModal from "../../components/ConfirmModal";
 import site from "../../config/site";
+import getApiUrl from '../../lib/api';
 
 const emptyForm = {
   name: "",
@@ -15,7 +16,7 @@ const emptyForm = {
 };
 
 const ProductsAdmin = () => {
-  const api_url = import.meta.env.VITE_API_URL;
+  const api_url = getApiUrl();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);

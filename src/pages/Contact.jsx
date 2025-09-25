@@ -29,7 +29,7 @@ const Contact = () => {
     }
     setLoading(true);
     try {
-      const res = await fetch(`${api_url}/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, message }) });
+  const res = await fetch(`${api_url}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, message }) });
       const json = await res.json();
       if (json && json.success) {
         addToast('Message sent — we will get back to you soon', 'success');

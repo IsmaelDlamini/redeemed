@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import getApiUrl from '../../lib/api';
 
 const OrdersAdmin = () => {
-  const api_url = import.meta.env.VITE_API_URL;
+  const api_url = getApiUrl();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);

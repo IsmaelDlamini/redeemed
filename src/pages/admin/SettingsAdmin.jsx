@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Toast from "../../components/Toast";
+import getApiUrl from '../../lib/api';
 
 const SettingsAdmin = () => {
   const [siteTitle, setSiteTitle] = useState("");
@@ -39,7 +40,7 @@ const SettingsAdmin = () => {
     try {
       localStorage.setItem("siteSettings", JSON.stringify(payload));
       // optionally push to API if available
-      const api_url = import.meta.env.VITE_API_URL;
+      const api_url = getApiUrl();
       try {
         await axios.post(`${api_url}/api/settings`, payload);
       } catch (err) {

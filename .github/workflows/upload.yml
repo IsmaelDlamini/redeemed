@@ -38,4 +38,4 @@ jobs:
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         protocol: ${{ secrets.FTP_PROTOCOL }}
-        local-dir: ./dist/  # Make sure this points to your correct build folder
+        local-dir: 	./home/studenth/  # Make sure this points to your correct build folder

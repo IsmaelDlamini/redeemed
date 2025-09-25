@@ -24,6 +24,7 @@ import "../css/global.css";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import getApiUrl from "../lib/api";
+import { Helmet } from "react-helmet-async";
 
 const product = () => {
   const [currentReview, setCurrentReview] = useState(0);
@@ -42,7 +43,11 @@ const product = () => {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
 
   const location = useLocation();
-  const productId = location.state?.productId;
+  const params = useParams();
+  const paramId = params?.idOrSlug;
+  // If navigation provided a productId in state use it, otherwise use the route param (which may be a slug or id)
+  const productIdFromState = location.state?.productId;
+  const productId = productIdFromState || paramId;
 
   const handleSubmitReview = (e) => {
     e.preventDefault();
@@ -64,13 +69,25 @@ const product = () => {
     if (!productId) return;
     const fetchProductDetails = async () => {
       try {
-        const response = await axios.get(
-          `${api_url}/api/products/${productId}`
-        );
+        // First try: treat param as id or server-resolvable key
+        const response = await axios.get(`${api_url}/api/products/${productId}`);
         setServerProductDetails(response.data);
-        // product details fetched
-      } catch (error) {
-        // handle fetch error
+        return;
+      } catch (err) {
+        // If the direct fetch failed and we have a route param, try a slug endpoint as a fallback
+        if (paramId) {
+          try {
+            const slugResp = await axios.get(`${api_url}/api/products/slug/${encodeURIComponent(paramId)}`);
+            setServerProductDetails(slugResp.data);
+            return;
+          } catch (err2) {
+            // final fallback: clear product details
+            setServerProductDetails(undefined);
+            return;
+          }
+        }
+        // If no paramId fallback, just clear
+        setServerProductDetails(undefined);
       }
     };
     fetchProductDetails();
@@ -161,8 +178,36 @@ const product = () => {
     setShowCartPopup(false);
   };
 
+
+
   return (
     <>
+
+      <Helmet>
+        <title>{serverProductDetails ? `${serverProductDetails.name} | Redeemed Empire Store` : 'Product | Redeemed Empire Store'}</title>
+        <meta property="og:title" content={serverProductDetails?.name || ''} />
+        <meta property="og:description" content={serverProductDetails?.short_description || ''} />
+        <meta property="og:image" content={serverProductDetails?.images?.[0] || ''} />
+        <meta
+          property="og:url"
+          content={
+            typeof window !== 'undefined'
+              ? serverProductDetails?.slug
+                ? `${window.location.origin}/product/${serverProductDetails.slug}`
+                : window.location.href
+              : ''
+          }
+        />
+        <meta property="og:type" content="product" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={serverProductDetails?.name || ''} />
+        <meta name="twitter:description" content={serverProductDetails?.short_description || ''} />
+        <meta name="twitter:image" content={serverProductDetails?.images?.[0] || ''} />
+      </Helmet>
+
+   
       <Header />
 
       <div className="w-full bg-white">

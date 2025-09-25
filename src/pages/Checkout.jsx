@@ -30,7 +30,8 @@ const Checkout = () => {
 
   const api_url = getApiUrl();
 
-  const shippingCost = subtotal > 499 ? 0 : 100;
+  // Free shipping for orders of R500 and above
+  const shippingCost = subtotal >= 500 ? 0 : 100;
   const total = subtotal + shippingCost;
 
   const [toasts, setToasts] = useState([]);

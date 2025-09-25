@@ -90,7 +90,7 @@ const OrderSummary = () => {
   }, 0);
 
   const subtotal = isServerOrder ? (Number(raw.subtotal ?? computedSubtotal) || computedSubtotal) : computedSubtotal;
-  const shippingFee = isServerOrder ? (Number(raw.shippingFee ?? (subtotal > 500 ? 0 : 100)) || (subtotal > 500 ? 0 : 100)) : (subtotal > 500 ? 0 : 100);
+  const shippingFee = isServerOrder ? (Number(raw.shippingFee ?? (subtotal >= 500 ? 0 : 100)) || (subtotal >= 500 ? 0 : 100)) : (subtotal >= 500 ? 0 : 100);
   const total = isServerOrder ? (Number(raw.total ?? (subtotal + shippingFee)) || (subtotal + shippingFee)) : (subtotal + shippingFee);
   return (
     <>

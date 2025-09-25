@@ -170,10 +170,10 @@ const Home = () => {
                 <div className="md:col-span-6">
                   <HeroCarousel images={[
                     { type: 'img', src: image_1 },
-                    { type: 'img', src: image_2},
+                    { type: 'img', src: image_2 },
                     { type: 'img', src: image_3 },
-                    { type: 'img ', src: image_4 },
-                    { type: 'img', src: image_5}
+                    { type: 'img', src: image_4 },
+                    { type: 'img', src: image_5 }
                   ]} />
                 </div>
               </div>

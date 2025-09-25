@@ -108,8 +108,9 @@ const ProductsAdmin = () => {
   const cancelDelete = () => setPendingDelete(null);
  
 
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+  // Cloudinary config: prefer env, but fall back to embedded values if not found
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dkflbrtxw';
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'my_unsigned';
 
   // 15 common colors for non-technical users
   const COMMON_COLORS = [
@@ -331,7 +332,7 @@ const ProductsAdmin = () => {
                   <label className="block text-sm">Upload images</label>
                   <input type="file" multiple accept="image/*" onChange={(e) => handleFiles(e.target.files)} className="mt-1" />
                   {!cloudName || !uploadPreset ? (
-                    <div className="text-xs text-yellow-600 mt-1">Cloudinary not configured. Please set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET in your env.</div>
+                    <div className="text-xs text-yellow-600 mt-1">Cloudinary not configured. Using embedded fallback values.</div>
                   ) : (
                     <div className="text-xs text-gray-500 mt-1">Files uploaded will be sent to Cloudinary and added to the images list.</div>
                   )}

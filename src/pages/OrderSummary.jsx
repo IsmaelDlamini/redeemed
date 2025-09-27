@@ -113,7 +113,7 @@ const OrderSummary = () => {
           <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Order Summary</h2>
           {/* Order reference: last 5 chars of id with leading # */}
           {raw && (raw._id || raw.id || raw.orderId) && (
-            <div className="text-sm text-gray-600 mb-4">Reference: <span className="font-mono bg-gray-100 px-2 py-0.5 rounded">#{String(raw._id || raw.id || raw.orderId).slice(-5)}</span></div>
+            <div className="text-sm text-gray-600 mb-4">Reference: <span className="font-mono bg-gray-100 px-2 py-0.5 rounded">#{String(raw._id || raw.id || raw.orderId).slice(-8)}</span></div>
           )}
           <div className="mb-6">
             <h3 className="text-lg font-medium mb-2">Contact Info</h3>
@@ -193,7 +193,7 @@ const OrderSummary = () => {
                   </div>
 
                   <div className="mt-3 text-sm text-neutral-700">Use your order reference when making the payment. Reference (short):
-                    <span className="font-mono bg-gray-100 px-2 py-0.5 rounded ml-2">#{String(raw?._id || raw?.id || raw?.orderId).slice(-5)}</span>
+                    <span className="font-mono bg-gray-100 px-2 py-0.5 rounded ml-2">#{String(raw?._id || raw?.id || raw?.orderId).slice(-8)}</span>
                   </div>
 
                   <div className="mt-2 text-xs bg-gray-50 border border-gray-100 p-2 rounded break-words">

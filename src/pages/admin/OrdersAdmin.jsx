@@ -373,7 +373,7 @@ const OrdersAdmin = () => {
               >
                 Cancel order
               </button>
-              <button
+              {/* <button
                 onClick={() => sendNotification(viewOrder._id || viewOrder.id, 'reminder')}
                 className="px-3 py-1 border rounded-lg"
               >
@@ -387,7 +387,7 @@ const OrdersAdmin = () => {
                 className="px-3 py-1 border rounded-lg"
               >
                 Mark shipped & notify
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

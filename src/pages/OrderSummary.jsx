@@ -111,6 +111,10 @@ const OrderSummary = () => {
             <span className="text-green-600 text-xl font-semibold text-center">Order has been placed successfully!</span>
           </div>
           <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Order Summary</h2>
+          {/* Order reference: last 5 chars of id with leading # */}
+          {raw && (raw._id || raw.id || raw.orderId) && (
+            <div className="text-sm text-gray-600 mb-4">Reference: <span className="font-mono bg-gray-100 px-2 py-0.5 rounded">#{String(raw._id || raw.id || raw.orderId).slice(-5)}</span></div>
+          )}
           <div className="mb-6">
             <h3 className="text-lg font-medium mb-2">Contact Info</h3>
             <div className="text-sm text-gray-700">Email: {contact.email}</div>
@@ -170,30 +174,56 @@ const OrderSummary = () => {
           </div>
           <div className="mb-6">
             <h3 className="text-lg font-medium mb-2">Payment Instructions</h3>
-            {payment.method === "capitec" && (
-              <div className="p-3 bg-gray-50 border border-gray-200 rounded text-sm text-neutral-700">
-                <strong>Capitec Direct Payment Instructions:</strong>
-                <ol className="list-decimal ml-5 mt-2 space-y-1">
-                  <li>Press the button below to open the Capitec app and make your payment.</li>
-                  <li>Confirm the payment amount and recipient.</li>
-                  <li>After completing the payment, send the proof of payment to andilenhleko644@gmail.com</li>
-                  <li>Use the reference number provided in your order confirmation.</li>
-                  <li>Once payment is received, your order will be processed.</li>
-                </ol>
-                <div className="flex flex-col items-start gap-2 mt-4">
-                  <a
-                    href="https://pay.capitecbank.co.za/payme/A8QV4C"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block px-4 py-2 text-xs font-medium text-white bg-[#6A1B9A] rounded hover:bg-[#4A148C] transition mx-auto"
-                  >
-                    Open Capitec App to Pay
-                  </a>
-                  <span className="block mt-1 text-xs text-gray-500">If the app does not open, please ensure you have the Capitec app installed.</span>
+
+            <div className="p-4 bg-white border border-gray-100 rounded-lg shadow-sm text-sm text-neutral-700">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 mt-1">
+                  <svg className="w-7 h-7 text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 4v2m0 12v2M4 12H2m20 0h-2M5.6 5.6L4.2 4.2M19.8 19.8l-1.4-1.4M19.8 4.2l-1.4 1.4M5.6 18.4l-1.4 1.4" />
+                  </svg>
                 </div>
-                <span className="block mt-2 text-xs text-gray-500">If you need help, contact support for step-by-step assistance.</span>
+
+                <div className="flex-1">
+                  <div className="font-medium text-neutral-900">Bank transfer (non-Capitec users)</div>
+                  <div className="mt-2 text-sm text-neutral-700">Please make payment to the following Capitec account:</div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="font-semibold">Account:</div>
+                    <div className="font-mono bg-gray-50 px-2 py-1 rounded">1303036442</div>
+                  </div>
+
+                  <div className="mt-3 text-sm text-neutral-700">Use your order reference when making the payment. Reference (short):
+                    <span className="font-mono bg-gray-100 px-2 py-0.5 rounded ml-2">#{String(raw?._id || raw?.id || raw?.orderId).slice(-5)}</span>
+                  </div>
+
+                  <div className="mt-2 text-xs bg-gray-50 border border-gray-100 p-2 rounded break-words">
+                    Full order id: <span className="font-mono">{String(raw?._id || raw?.id || raw?.orderId)}</span>
+                  </div>
+
+                  <div className="mt-3 text-sm text-neutral-700">After completing the payment, please send proof of payment to <a href="mailto:andilenhleko644@gmail.com" className="text-blue-600 underline">andilenhleko644@gmail.com</a>. Your order will be processed once payment is confirmed.</div>
+                </div>
               </div>
-            )}
+
+              {payment?.method === 'capitec' && (
+                <div className="mt-4 border-t border-gray-100 pt-4">
+                  <div className="font-medium text-neutral-900">Capitec Direct Payment</div>
+                  <div className="mt-2 text-sm text-neutral-700">If you have the Capitec app, use the button below to open the payment link and follow the prompts.</div>
+                  <div className="mt-4">
+                    <a
+                      href="https://pay.capitecbank.co.za/payme/D1FJIW"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block px-4 py-2 text-sm font-medium text-white bg-[#6A1B9A] rounded hover:bg-[#4A148C] transition"
+                    >
+                      Open Capitec App to Pay
+                    </a>
+                    <div className="mt-2 text-xs text-gray-500">If the app does not open, please ensure you have the Capitec app installed or use the bank transfer details above.</div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 text-xs text-gray-500">If you need help, contact support for step-by-step assistance.</div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
@@ -30,15 +30,6 @@ const PageViewTracker = () => {
 };
 
 function App() {
-  const location = useLocation();
-
-  useEffect(() => {
-    try {
-      ReactGA.send({ hitType: 'pageview', page: location.pathname + location.search });
-    } catch (e) {}
-  }, [location]);
-  
-
   return (
     <>
 

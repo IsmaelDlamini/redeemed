@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import ReactGA from 'react-ga4';
 import Header from "../components/Header";
 import { MdClose } from "react-icons/md";
 import { Link } from "react-router-dom";
@@ -19,6 +20,13 @@ const Cart = () => {
     localStorage.setItem('cart', JSON.stringify(cartItems));
   }, [cartItems]);
 
+  // GA: view_cart
+  useEffect(() => {
+    try {
+      ReactGA.send({ hitType: 'event', event: 'view_cart', items: cartItems.map(ci => ({ id: ci.productId || ci.id, name: ci.name, price: ci.price, quantity: ci.quantity })) });
+    } catch (e) {}
+  }, []);
+
   const updateQuantity = (id, newQuantity) => {
     if (newQuantity < 1) return;
     setCartItems(
@@ -33,6 +41,12 @@ const Cart = () => {
 
   // Remove item by id, size, and color (so only the exact variant is removed)
   const removeItem = (id, size, color) => {
+    // GA: remove_from_cart - attempt to capture removed item
+    try {
+      const removed = cartItems.find(item => (item.cartItemId === id || item.id === id || item.productId === id));
+      if (removed) ReactGA.send({ hitType: 'event', event: 'remove_from_cart', items: [{ id: removed.productId || removed.id, name: removed.name, price: removed.price, quantity: removed.quantity }] });
+    } catch (e) {}
+
     setCartItems(cartItems.filter((item) => {
       // if cartItemId passed through, compare that first
       if (item.cartItemId && item.cartItemId === id) return false;

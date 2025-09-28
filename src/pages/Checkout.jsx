@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import ReactGA from 'react-ga4';
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -590,6 +591,20 @@ const Checkout = () => {
                         } catch(e) {
                           // ignore storage errors
                         }
+
+                        // GA: purchase
+                        try {
+                          const purchasedOrder = dbResult.order;
+                          if (purchasedOrder) {
+                            ReactGA.send({
+                              hitType: 'event',
+                              event: 'purchase',
+                              transaction_id: purchasedOrder._id || purchasedOrder.id,
+                              value: purchasedOrder.total || total,
+                              items: (purchasedOrder.cartItems || []).map(it => ({ id: it.productId || it._id || it.id, name: it.name, price: it.unitPrice || it.price, quantity: it.quantity }))
+                            });
+                          }
+                        } catch(e) {}
 
                         // remove loading and navigate to summary passing toast + orderId via state
                         removeToast(loadingId);

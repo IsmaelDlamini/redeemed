@@ -1,4 +1,5 @@
 import React from "react";
+import ReactGA from 'react-ga4';
 import product_bucket_hat from "../assets/product_bucket_hat.png";
 import product_bucket_hat_2 from "../assets/product_bucket_hat_2.png";
 import product_cap from "../assets/product_cap.png";
@@ -99,6 +100,23 @@ const product = () => {
     setShowCartPopup(false);
   }, [productId]);
 
+  // Track product view when serverProductDetails loads
+  useEffect(() => {
+    if (serverProductDetails) {
+      try {
+        ReactGA.send({
+          hitType: 'event',
+          event: 'view_item',
+          items: [{
+            id: serverProductDetails._id || serverProductDetails.id,
+            name: serverProductDetails.name,
+            price: serverProductDetails.price
+          }]
+        });
+      } catch (e) {}
+    }
+  }, [serverProductDetails]);
+
   
   useEffect(() => {
     const fetchProducts = async () => {
@@ -174,6 +192,19 @@ const product = () => {
         ...t,
         { id, message: "Added to cart!", type: "success" },
       ]);
+      // GA: add_to_cart
+      try {
+        ReactGA.send({
+          hitType: 'event',
+          event: 'add_to_cart',
+          items: [{
+            id: serverProductDetails._id || serverProductDetails.id,
+            name: serverProductDetails.name,
+            price: serverProductDetails.price,
+            quantity: 1
+          }]
+        });
+      } catch (e) {}
     }
     setShowCartPopup(false);
   };

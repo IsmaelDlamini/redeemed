@@ -182,6 +182,17 @@ const Home = () => {
 
   // helper removed: rely on server-only settings
 
+  
+  // Track product list views when featured products load
+  useEffect(() => {
+    if (serverProducts && serverProducts.length) {
+      try {
+        ReactGA.send({ hitType: 'event', event: 'view_item_list', items: serverProducts.slice(0,10).map(p => ({ id: p._id || p.id, name: p.name, price: p.price })) });
+      } catch (e) {}
+    }
+  }, [serverProducts]);
+
+
   return (
     <>
         {/* Helmet removed: metadata is now managed in index.html or server-side */}

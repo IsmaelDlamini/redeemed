@@ -15,14 +15,35 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
 import Contact from './pages/Contact'
+import { useLocation } from 'react-router-dom';
+import ReactGA from 'react-ga4';
+
+// Component to track pageviews on route changes. Must be rendered inside Router.
+const PageViewTracker = () => {
+  const location = useLocation();
+  useEffect(() => {
+    try {
+      ReactGA.send({ hitType: 'pageview', page: location.pathname + location.search });
+    } catch (e) {}
+  }, [location]);
+  return null;
+};
 
 function App() {
+  const location = useLocation();
+
+  useEffect(() => {
+    try {
+      ReactGA.send({ hitType: 'pageview', page: location.pathname + location.search });
+    } catch (e) {}
+  }, [location]);
   
 
   return (
     <>
 
     <Router>
+      <PageViewTracker />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />

@@ -24,32 +24,7 @@ import ReactGA from "react-ga4";
 const Home = () => {
 
 
-  const TRACKING_ID = "G-49V86KSKE9"; // replace with your GA4 Measurement ID
-
-  useEffect(() => {
-    // initialize GA
-    ReactGA.initialize(TRACKING_ID);
-
-    // send initial pageview
-    ReactGA.send({
-      hitType: "pageview",
-      page: window.location.pathname + window.location.search,
-    });
-
-    // optionally track route changes if using React Router
-    const trackPageView = () => {
-      ReactGA.send({
-        hitType: "pageview",
-        page: window.location.pathname + window.location.search,
-      });
-    };
-
-    window.addEventListener("popstate", trackPageView);
-
-    return () => {
-      window.removeEventListener("popstate", trackPageView);
-    };
-  }, []);
+  // GA init is handled centrally in main.jsx
 
   const api_url = getApiUrl();
 
@@ -124,6 +99,15 @@ const Home = () => {
     };
     fetchProducts();
   }, []);
+
+  // Track product list views when featured products load
+  useEffect(() => {
+    if (serverProducts && serverProducts.length) {
+      try {
+        ReactGA.send({ hitType: 'event', event: 'view_item_list', items: serverProducts.slice(0,10).map(p => ({ id: p._id || p.id, name: p.name, price: p.price })) });
+      } catch (e) {}
+    }
+  }, [serverProducts]);
 
   const [heroSearch, setHeroSearch] = useState("");
   const navigate = useNavigate();

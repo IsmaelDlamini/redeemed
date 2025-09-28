@@ -17,10 +17,39 @@ import categoryMen from "../assets/category_men.jpg";
 import categoryCaps from "../assets/category_caps.jpg";
 import axios from "axios";
 import getApiUrl from "../lib/api";
+import ReactGA from "react-ga4";
 
 
 
 const Home = () => {
+
+
+  const TRACKING_ID = "G-49V86KSKE9"; // replace with your GA4 Measurement ID
+
+  useEffect(() => {
+    // initialize GA
+    ReactGA.initialize(TRACKING_ID);
+
+    // send initial pageview
+    ReactGA.send({
+      hitType: "pageview",
+      page: window.location.pathname + window.location.search,
+    });
+
+    // optionally track route changes if using React Router
+    const trackPageView = () => {
+      ReactGA.send({
+        hitType: "pageview",
+        page: window.location.pathname + window.location.search,
+      });
+    };
+
+    window.addEventListener("popstate", trackPageView);
+
+    return () => {
+      window.removeEventListener("popstate", trackPageView);
+    };
+  }, []);
 
   const api_url = getApiUrl();
 

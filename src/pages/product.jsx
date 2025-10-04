@@ -268,7 +268,7 @@ const product = () => {
                         ))}
                   </div>
                   {/* Main Image */}
-                  <div className="flex-1 flex items-center mt-24 justify-center h-full">
+                  <div className="flex-1 flex items-center mt-24 justify-center h-full z-10">
                     <img
                       src={
                         serverProductDetails.images[selectedImageIdx] ||
@@ -293,7 +293,7 @@ const product = () => {
                   <span className="inline-block h-8 w-2/3 bg-gray-200 rounded animate-pulse"></span>
                 )}
               </h1>
-              <p className="mt-2 text-2xl font-light font-Raleway">
+              <p className="mt-2 text-2xl font-light font-Raleway z-20">
                 R{" "}
                 {serverProductDetails ? (
                   serverProductDetails.price

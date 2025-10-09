@@ -170,9 +170,7 @@ const Header = () => {
 
         {/* Right - Desktop Icons */}
         <div className="hidden md:flex items-center gap-6">
-          <Link to="/account" className="flex items-center gap-2 text-neutral-700 hover:text-black transition">
-            <FaRegUser /> Account
-          </Link>
+       
           <Link to="/cart" className="relative flex items-center gap-2 text-neutral-700 hover:text-black transition">
             <MdOutlineShoppingCart /> Cart
             {cartCount > 0 && (
@@ -247,9 +245,7 @@ const Header = () => {
               <Link to="/products?gender=women" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 py-2 border-b border-neutral-100">
                 <FaFemale /> Women
               </Link>
-              <Link to="/account" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 py-2 border-b border-neutral-100">
-                <FaRegUser /> Account
-              </Link>
+            
               <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 py-2">
                 <AiOutlineMail /> Contact Us
               </Link>

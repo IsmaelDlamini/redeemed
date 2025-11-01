@@ -39,5 +39,5 @@ jobs:
         password: ${{ secrets.FTP_PASSWORD }}
         protocol: ${{ secrets.FTP_PROTOCOL }}
         local-dir: ./dist/
-        server-dir: /domains/redemeed-empire-store.co.za/public_html/
+        server-dir: /domains/redeemed-empire-store.co.za/public_html/
   # Make sure this points to your correct build folder
